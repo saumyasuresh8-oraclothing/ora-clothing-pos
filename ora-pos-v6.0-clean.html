@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORA Clothing POS v6.0</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --ink: #1f1a16;
+      --muted: #6b5d52;
+      --gold: #b0843e;
+      --gold-dark: #7a5620;
+      --gold-soft: #f5ede0;
+      --line: #e2d6c3;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #92400e;
+      --warn-bg: #fef3c7;
+      --danger: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Calibri, Arial, sans-serif; font-size: 15px; background: var(--bg); color: var(--ink); }
+
+    #lockScreen {
+      position: fixed; inset: 0; background: linear-gradient(145deg, #1b1511, #3f2f21);
+      display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 9999;
+    }
+    .lock-card {
+      width: 100%; max-width: 370px; background: var(--surface); border: 2px solid var(--gold);
+      border-radius: 16px; padding: 24px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.38);
+    }
+    .lock-card img { width: 190px; height: auto; margin: 0 auto 10px; display: block; border-radius: 8px; }
+
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 245px; flex-shrink: 0; background: #1c1612; color: #f7efe2;
+      padding: 18px 14px; display: flex; flex-direction: column; gap: 12px; border-right: 2px solid var(--gold);
+    }
+    .brand-box { background: #fff; border-radius: 12px; padding: 10px; text-align: center; border: 1px solid var(--gold); }
+    .brand-box img { max-width: 100%; max-height: 120px; object-fit: contain; display: block; margin: 0 auto; }
+    .brand-fallback { display: none; font-family: Georgia, serif; color: var(--gold-dark); font-weight: 700; font-size: 18px; }
+    .nav-col { display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn {
+      text-align: left; padding: 10px 12px; border-radius: 9px; border: 1px solid rgba(226,214,195,0.22);
+      background: transparent; color: #f7efe2; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--gold); color: #fff; border-color: var(--gold); }
+
+    .main-wrap { flex: 1; min-width: 0; }
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px 18px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .greet-title { font-weight: 700; color: var(--gold-dark); font-size: 16px; }
+    .clock-line { font-size: 12.5px; color: var(--muted); }
+    .sync-pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--gold-soft); border: 1px solid var(--line); }
+
+    .container { max-width: 1340px; margin: 16px auto; padding: 0 16px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1.12fr 1fr; gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(31,26,22,0.05);
+    }
+    h2 { margin: 0 0 12px; font-size: 18px; color: var(--gold-dark); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    h3 { margin: 14px 0 8px; font-size: 15px; color: var(--gold-dark); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    input, select, button, textarea { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; font-family: inherit; }
+    button { background: var(--gold-dark); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #54463a; }
+    button.whatsapp { background: #15803d; }
+    button.wabiz { background: #0f766e; }
+    button.mail { background: #1d4ed8; }
+    button.danger { background: var(--danger); }
+    button.ghost { background: var(--gold-soft); color: var(--ink); border: 1px solid var(--line); }
+
+    .cust-banner {
+      background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 10px; font-size: 13.5px; display: flex;
+      justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .size-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; margin-bottom: 10px; }
+    .size-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; background: #fff; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; cursor: pointer; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: middle; }
+    .kpi { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 10px 0; }
+    .kpi-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; }
+    .kpi div, .kpi-4 div { background: var(--gold-soft); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+    .kpi strong, .kpi-4 strong { display: block; font-size: 16px; color: var(--ink); }
+    .badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
+    .badge.paid { background: var(--ok-bg); color: var(--ok); }
+    .badge.pending { background: var(--warn-bg); color: var(--warn); }
+    .badge.returned { background: #fee2e2; color: var(--danger); }
+    .hide { display: none !important; }
+
+    .date-group { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 14px; background: #fcfaf7; overflow-x: auto; }
+    .date-group-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 8px; font-weight: 700; color: var(--gold-dark); }
+    .home-hero { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .home-hero img { max-height: 120px; background: #fff; padding: 10px; border-radius: 12px; border: 1px solid var(--gold); }
+
+    .inv-sheet {
+      --inv-accent: #7a5620; --inv-soft: #f6f0e4; --inv-border: #d8c6a8;
+      --inv-banner: #1f1a16; --inv-banner-text: #f7efe2;
+      width: 100%; max-width: 210mm; min-height: 250mm; margin: 0 auto; background: #ffffff;
+      border: 1px solid var(--inv-border); border-radius: 10px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 10px 28px rgba(31,26,22,0.09);
+    }
+    .inv-sheet.theme-obsidian { --inv-accent: #c59b48; --inv-soft: #f4f3f0; --inv-border: #2c2620; --inv-banner: #141210; --inv-banner-text: #f5d897; }
+    .inv-sheet.theme-rose { --inv-accent: #8f4a5b; --inv-soft: #fdf2f4; --inv-border: #e7c5ce; --inv-banner: #4a232d; --inv-banner-text: #fff3f6; }
+    .inv-top-strip { height: 6px; background: var(--inv-accent); }
+    .inv-head { background: var(--inv-banner); color: var(--inv-banner-text); padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .inv-brand { display: flex; align-items: center; gap: 14px; }
+    .inv-brand img { height: 64px; background: #fff; padding: 6px; border-radius: 8px; }
+    .inv-brand-sub { font-size: 12.5px; opacity: 0.9; line-height: 1.45; }
+    .inv-meta { text-align: right; font-size: 13px; line-height: 1.5; }
+    .inv-title { font-size: 22px; letter-spacing: 3px; font-weight: 700; margin: 0 0 4px; }
+    .inv-body { padding: 20px 24px; flex: 1; display: flex; flex-direction: column; }
+    .inv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .inv-box { background: var(--inv-soft); border: 1px solid var(--inv-border); border-radius: 8px; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; }
+    .inv-table th { background: var(--inv-soft); color: var(--inv-accent); font-weight: 700; border-bottom: 2px solid var(--inv-border); }
+    .inv-table tbody tr:nth-child(even) { background: #fcfbfa; }
+    .inv-bottom { margin-top: auto; padding-top: 18px; }
+    .inv-summary-wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .inv-stamp { border: 2px dashed var(--inv-accent); color: var(--inv-accent); padding: 8px 14px; border-radius: 8px; font-weight: 700; letter-spacing: 1.5px; font-size: 13px; text-transform: uppercase; }
+    .inv-totals { min-width: 260px; text-align: right; font-size: 14px; line-height: 1.8; }
+    .inv-grand { font-size: 18px; font-weight: 700; color: var(--inv-accent); border-top: 2px solid var(--inv-border); padding-top: 6px; margin-top: 4px; }
+    .inv-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--inv-border); font-size: 12.5px; color: var(--muted); text-align: center; }
+
+    .subtabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .subtab-btn { background: var(--gold-soft); color: var(--ink); border: 1px solid var(--line); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .subtab-btn.active { background: var(--gold-dark); color: #fff; }
+
+    #pdfModal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      z-index: 10000; padding: 18px; align-items: center; justify-content: center;
+    }
+    .pdf-dialog {
+      background: #fff; width: min(960px, 100%); height: 90vh; border-radius: 12px;
+      display: flex; flex-direction: column; overflow: hidden; border: 2px solid var(--gold);
+    }
+    .pdf-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-bottom: 1px solid var(--line); gap: 8px; flex-wrap: wrap;
+    }
+
+    @media (max-width: 1080px) { .kpi, .kpi-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 920px) {
+      .app { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; }
+      .brand-box { width: 130px; padding: 6px; }
+      .brand-box img { max-height: 56px; }
+      .nav-col { flex-direction: row; flex-wrap: wrap; flex: 1; }
+      .grid-2, .kpi, .kpi-4, .inv-grid { grid-template-columns: 1fr; }
+      .inv-sheet { min-height: auto; }
+    }
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      .no-print, .sidebar, .topbar, #lockScreen, #pdfModal { display: none !important; }
+      body { background: #fff; }
+      .container { max-width: none; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .inv-sheet { box-shadow: none; border-radius: 0; width: 100%; max-width: none; min-height: 272mm; }
+    }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <div class="lock-card">
+      <img class="brand-img" src="NEW PROFILE.jpg" alt="ORA Clothing" onerror="this.style.display='none'" />
+      <h3 style="margin:6px 0 4px; color:var(--gold-dark);">ORA Clothing POS v6.0</h3>
+      <p style="font-size:13px; color:var(--muted); margin:0 0 12px;">iOS · Android · Windows (Default PIN: 1234)</p>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN" style="width:100%; text-align:center; margin-bottom:10px;" onkeydown="if(event.key==='Enter')unlockApp()" />
+      <button onclick="unlockApp()" style="width:100%;">Login</button>
+      <div class="row" style="justify-content:center; margin-top:10px;"><button class="ghost" onclick="changePin()">Change PIN</button></div>
+    </div>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar no-print">
+      <div class="brand-box">
+        <img class="brand-img" src="NEW PROFILE.jpg" alt="ORA Clothing Logo" onerror="this.style.display='none'; document.querySelector('.brand-fallback').style.display='block';" />
+        <div class="brand-fallback">ORA CLOTHING</div>
+      </div>
+      <nav class="nav-col">
+        <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">Home</button>
+        <button class="nav-btn" data-tab="billing" onclick="switchTab('billing')">Billing</button>
+        <button class="nav-btn" data-tab="stock" onclick="switchTab('stock')">Live Stock</button>
+        <button class="nav-btn" data-tab="discounts" onclick="switchTab('discounts')">Discounts</button>
+        <button class="nav-btn" data-tab="margin" onclick="switchTab('margin')">Margin</button>
+        <button class="nav-btn" data-tab="expenses" onclick="switchTab('expenses')">Expenses &amp; P&amp;L</button>
+        <button class="nav-btn" data-tab="customers" onclick="switchTab('customers')">Customers Details</button>
+        <button class="nav-btn" data-tab="invoice" onclick="switchTab('invoice')">Invoice</button>
+        <button class="nav-btn" data-tab="courier" onclick="switchTab('courier')">Courier Details</button>
+        <button class="nav-btn" data-tab="returns" onclick="switchTab('returns')">Return &amp; Exchange</button>
+        <button class="nav-btn" data-tab="labels" onclick="switchTab('labels')">Barcode / QR Tags</button>
+        <button class="nav-btn" data-tab="worklist" onclick="switchTab('worklist')">Daily Work List</button>
+        <button class="nav-btn" data-tab="chat" onclick="switchTab('chat')">Chat</button>
+        <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">Reports &amp; Export</button>
+        <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+      </nav>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar no-print">
+        <div class="greet-box">
+          <div id="greetingText" class="greet-title">Good morning, ORA Clothing</div>
+          <div id="liveClock" class="clock-line">Loading date &amp; time...</div>
+        </div>
+        <div class="row" style="margin:0;">
+          <select id="activeStaffSelect" onchange="changeActiveStaff(this.value)" style="padding:5px 8px; font-size:13px;" title="Active Staff"></select>
+          <span id="syncStatus" class="sync-pill">Offline Local</span>
+          <button class="secondary" onclick="syncCloud('pull')">Pull Live</button>
+          <button class="secondary" onclick="syncCloud('push')">Push Live</button>
+          <button class="secondary" onclick="exportBackup()">Backup JSON</button>
+          <label class="secondary" style="padding:8px 10px; border-radius:8px; cursor:pointer; font-size:14px; color:#fff;">
+            Restore <input type="file" accept=".json" style="display:none;" onchange="restoreBackup(event)" />
+          </label>
+          <button class="ghost" onclick="lockApp()">Lock</button>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- HOME -->
+        <section id="tab-home" class="panel active">
+          <div class="card">
+            <div class="row no-print" style="justify-content:flex-end; margin-bottom:8px;"><button type="button" class="ghost" onclick="resetTab('home')">Reset Home</button></div>
+            <div class="home-hero">
+              <img class="brand-img" src="NEW PROFILE.jpg" alt="ORA Clothing Logo" onerror="this.style.display='none'" />
+              <div>
+                <h2 style="border:none; margin:0 0 6px;">ORA Clothing</h2>
+                <div id="homeDetails" style="color:var(--muted); line-height:1.6;"></div>
+                <div class="row" style="margin-top:10px;">
+                  <button onclick="switchTab('billing')">Go to Billing</button>
+                  <button class="ghost" onclick="switchTab('invoice')">Create / View Invoices</button>
+                  <button class="ghost" onclick="switchTab('courier')">Courier Details</button>
+                  <button class="ghost" onclick="switchTab('expenses')">Expenses &amp; P&amp;L</button>
+                </div>
+              </div>
+            </div>
+            <div class="kpi-4" style="margin-top:16px;">
+              <div><span>Total Invoices</span><strong id="hSalesCount">0</strong></div>
+              <div><span>Remaining Stock</span><strong id="hStockQty">0</strong></div>
+              <div><span>Customers</span><strong id="hCustCount">0</strong></div>
+              <div><span>Pending Courier</span><strong id="hCourierPending">0</strong></div>
+            </div>
+            <div class="kpi-4">
+              <div><span>Today's Sales</span><strong id="hTodaySales">LKR 0</strong></div>
+              <div><span>Today's Profit</span><strong id="hTodayProfit">LKR 0</strong></div>
+              <div><span>Monthly Revenue</span><strong id="hMonthSales">LKR 0</strong></div>
+              <div><span>Pending Payments (COD)</span><strong id="hPendingCOD">LKR 0</strong></div>
+            </div>
+            <div class="kpi-4">
+              <div><span>Next Invoice #</span><strong id="hNextInv">INV-1001</strong></div>
+              <div><span>Net Profit (After Expenses)</span><strong id="hNetProfit">LKR 0</strong></div>
+              <div><span>Low Stock Items</span><strong id="hLowStockCount">0</strong></div>
+              <div><span>Active Loyalty Cards</span><strong id="hLoyaltyCount">0</strong></div>
+            </div>
+          </div>
+          <div class="card" id="lowStockCard">
+            <h2>Low Stock Alerts</h2>
+            <table><thead><tr><th>SKU</th><th>Frock</th><th>Sizes</th><th>Remaining</th><th>Action</th></tr></thead><tbody id="lowStockBody"></tbody></table>
+          </div>
+          <div class="card">
+            <h2>Quick Daily Checklist &amp; Top Selling Items</h2>
+            <table><thead><tr><th>SKU</th><th>Frock</th><th>Sold Qty</th><th>Remaining</th><th>Revenue</th></tr></thead><tbody id="topSellingBody"></tbody></table>
+          </div>
+        </section>
+
+        <!-- BILLING -->
+        <section id="tab-billing" class="panel">
+          <div class="grid-2">
+            <div class="card no-print">
+              <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">              <h2 style="border:none; margin:0; padding:0;">Billing (Customer Details — English)</h2><button type="button" class="ghost" onclick="resetTab('billing')">Reset</button></div>
+              <div class="row">
+                <label style="font-size:13px; font-weight:700;">Invoice #:</label>
+                <input id="bInvNo" type="number" min="1" style="width:130px; font-weight:700;" />
+                <button type="button" class="ghost" onclick="resetBillingInvNo()">Auto Next</button>
+                <input id="bcSearch" list="custList" placeholder="Search Customer Name or Phone..." style="flex:1; min-width:170px;" oninput="autoFillCustomer()" />
+                <datalist id="custList"></datalist>
+                <button class="ghost" onclick="clearCustomer()">Clear</button>
+              </div>
+              <div id="custHistoryBanner" class="cust-banner hide"></div>
+              <div class="row"><input id="bcName" placeholder="Customer Name" style="flex:1; min-width:170px;" /><input id="bcCity" placeholder="City" style="width:140px;" /></div>
+              <div class="row"><input id="bcAddress" placeholder="Address" style="flex:1;" /></div>
+              <div class="row"><input id="bcPhone1" placeholder="Phone Number 1" style="flex:1; min-width:140px;" oninput="tryPhoneFill(this.value)" /><input id="bcPhone2" placeholder="Phone Number 2" style="flex:1; min-width:140px;" oninput="tryPhoneFill(this.value)" /></div>
+              <div class="row"><input id="bcEmail" type="email" placeholder="Customer Email (for Mail Invoice)" style="flex:1;" /></div>
+
+              <div class="row">
+                <select id="bProd" style="flex:2; min-width:200px;"></select>
+                <input id="bQty" type="number" min="1" value="1" style="width:70px;" />
+                <select id="bDiscRule" style="width:165px;"></select>
+                <button onclick="addToCart()">Add Frock</button>
+              </div>
+
+              <div class="row" style="margin-bottom:4px;">
+                <strong style="font-size:13px;">Sizes:</strong>
+                <button type="button" class="ghost" style="padding:4px 8px; font-size:12px;" onclick="setAllSizes(true)">All</button>
+                <button type="button" class="ghost" style="padding:4px 8px; font-size:12px;" onclick="setAllSizes(false)">Clear</button>
+              </div>
+              <div id="sizeChecks" class="size-grid"></div>
+
+              <table>
+                <thead><tr><th>Frock</th><th>Sizes</th><th>Qty</th><th>Price</th><th>Auto Disc</th><th>Net</th><th></th></tr></thead>
+                <tbody id="cartBody"></tbody>
+              </table>
+
+              <div class="row" style="margin-top:12px;">
+                <select id="bMode" onchange="onModeChange()" style="min-width:160px;">
+                  <option value="Cash">Cash</option><option value="Shop Walk">Shop Walk</option>
+                  <option value="Bank Transfer">Bank Transfer</option><option value="COD">COD</option><option value="Debit Card">Debit Card</option><option value="Advance / Partial">Advance / Partial</option>
+                </select>
+                <div id="courierBox" class="row hide" style="margin:0;"><label style="font-size:13px;">Courier:</label><input id="bCourier" type="number" min="0" value="0" style="width:100px;" oninput="renderCart()" /></div>
+                <div id="waybillBox" class="row hide" style="margin:0;"><label style="font-size:13px;">WayBill ID:</label><input id="bWaybill" placeholder="e.g. WB-98432" style="width:140px;" /></div>
+                <div id="advanceBox" class="row hide" style="margin:0;"><label style="font-size:13px;">Advance Paid:</label><input id="bAdvance" type="number" min="0" value="0" style="width:115px;" oninput="renderCart()" /><span id="bBalanceLabel" class="badge pending">Bal: LKR 0</span></div>
+                <span id="statusBadge" class="badge paid">Status: Paid</span>
+              </div>
+
+              <div class="kpi">
+                <div><span>Gross Sale</span><strong id="kGross">LKR 0</strong></div>
+                <div><span>Auto Discount</span><strong id="kDisc">LKR 0</strong></div>
+                <div><span>Courier</span><strong id="kCourier">LKR 0</strong></div>
+                <div><span>Net Total</span><strong id="kNet">LKR 0</strong></div>
+                <div id="kProfitBox"><span>Profit / Margin</span><strong id="kProfit">LKR 0 (0%)</strong></div>
+              </div>
+
+              <div class="row">
+                <button onclick="completeSale()">Complete Sale &amp; Create Invoice</button>
+                <button class="secondary" onclick="clearCart()">Clear Cart</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="row no-print" style="justify-content:space-between;">
+                <h2 style="border:none; margin:0;">Customer Invoice Preview</h2>
+                <select id="invThemePreview" onchange="setInvoiceTheme(this.value)">
+                  <option value="theme-classic">Classic Champagne</option>
+                  <option value="theme-obsidian">Obsidian Gold</option>
+                  <option value="theme-rose">Rose Blush</option>
+                </select>
+              </div>
+              <div id="a4Preview"></div>
+              <div class="row no-print" style="margin-top:12px;">
+                <button onclick="downloadPDF()">Download PDF</button>
+                <button class="ghost" onclick="viewInvoicePDF(lastSale || db.sales[0])">PDF View</button>
+                <button class="whatsapp" onclick="downloadBillJPG(lastSale || db.sales[0])">Save JPG</button>
+                <button class="secondary" onclick="downloadBillHTML(lastSale || db.sales[0])">Download Bill (.html)</button>
+                <button class="secondary" onclick="openInGoogleDrive(lastSale || db.sales[0])">Open in Drive</button>
+                <button class="ghost" onclick="copyInvoiceText()">Copy Text</button>
+                <button class="whatsapp" onclick="shareInvoice('wa')">WhatsApp</button>
+                <button class="wabiz" onclick="shareInvoice('wabiz')">WA Business</button>
+                <button class="mail" onclick="shareInvoice('mail')">Mail</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LIVE STOCK -->
+        <section id="tab-stock" class="panel">
+          <div class="card">
+              <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">            <h2 style="border:none; margin:0; padding:0;">Live Stock &amp; Remaining Qty</h2><button type="button" class="ghost" onclick="resetTab('stock')">Reset</button></div>
+            <div class="row">
+              <input id="sSku" placeholder="SKU" style="width:115px;" /><input id="sName" placeholder="Frock Name" style="flex:1; min-width:150px;" />
+              <input id="sSize" placeholder="Default Sizes" style="width:130px;" /><input id="sCost" type="number" placeholder="Cost" style="width:105px;" />
+              <input id="sPrice" type="number" placeholder="Sell" style="width:105px;" /><input id="sStock" type="number" placeholder="Remaining Qty" style="width:120px;" />
+              <button onclick="saveProduct()">Save</button><button class="ghost" onclick="resetProduct()">Reset</button>
+            </div>
+            <div class="kpi" style="grid-template-columns:repeat(3,1fr);">
+              <div><span>Total SKUs</span><strong id="stSku">0</strong></div><div><span>Total Remaining Qty</span><strong id="stQty">0</strong></div><div><span>Stock Value (Cost)</span><strong id="stVal">LKR 0</strong></div>
+            </div>
+            <table><thead><tr><th>SKU</th><th>Name</th><th>Sizes</th><th>Cost</th><th>Price</th><th>Margin</th><th>Sold</th><th>Returned</th><th>Remaining</th><th>Actions</th></tr></thead><tbody id="stockBody"></tbody></table>
+          </div>
+        </section>
+
+        <!-- DISCOUNTS -->
+        <section id="tab-discounts" class="panel">
+          <div class="card">
+              <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">            <h2 style="border:none; margin:0; padding:0;">Discounts (Auto-applied per Frock)</h2><button type="button" class="ghost" onclick="resetTab('discounts')">Reset</button></div>
+            <div class="row"><input id="dName" placeholder="Rule Name" style="width:200px;" /><select id="dType"><option value="percent">Percent (%)</option><option value="fixed">Fixed per Frock</option></select><input id="dVal" type="number" min="0" placeholder="Value" style="width:110px;" /><button onclick="saveDiscount()">Save Rule</button></div>
+            <table><thead><tr><th>Rule</th><th>Type</th><th>Value</th><th>Actions</th></tr></thead><tbody id="discBody"></tbody></table>
+          </div>
+        </section>
+
+        <!-- MARGIN -->
+        <section id="tab-margin" class="panel">
+          <div class="card">
+              <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">            <h2 style="border:none; margin:0; padding:0;">Margin &amp; Profit Calculator</h2><button type="button" class="ghost" onclick="resetTab('margin')">Reset</button></div>
+            <div class="row"><input id="mCost" type="number" placeholder="Cost" oninput="calcMargin()" /><input id="mPrice" type="number" placeholder="Sell" oninput="calcMargin()" /><input id="mDisc" type="number" value="0" placeholder="Discount" oninput="calcMargin()" /><button class="ghost" onclick="resetMargin()">Reset</button><span class="badge paid" id="mOut">Profit: 0 | Margin: 0.0%</span></div>
+          </div>
+          <div class="card"><h2>Per-Frock Profit Margin</h2><table><thead><tr><th>SKU</th><th>Frock</th><th>Cost</th><th>Price</th><th>Profit</th><th>Margin %</th></tr></thead><tbody id="frockMarginBody"></tbody></table></div>
+        </section>
+
+        <!-- EXPENSES & P&L -->
+        <section id="tab-expenses" class="panel">
+          <div class="card">
+              <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">            <h2 style="border:none; margin:0; padding:0;">Business Expenses &amp; Net Profit (P&amp;L)</h2><button type="button" class="ghost" onclick="resetTab('expenses')">Reset</button></div>
+            <div class="row">
+              <input id="exDate" type="date" style="width:145px;" />
+              <select id="exCat" style="width:165px;">
+                <option value="Courier Charges">Courier Charges</option>
+                <option value="Packaging">Packaging &amp; Bags</option>
+                <option value="Fabric / Stock">Fabric / Stock Purchase</option>
+                <option value="Marketing / Ads">Marketing / Ads</option>
+                <option value="Salary / Helper">Salary / Helper</option>
+                <option value="Rent &amp; Utilities">Rent &amp; Utilities</option>
+                <option value="Other">Other</option>
+              </select>
+              <input id="exDesc" placeholder="Description / Note" style="flex:1; min-width:180px;" />
+              <input id="exAmount" type="number" min="0" placeholder="Amount (LKR)" style="width:130px;" />
+              <button onclick="saveExpense()">Add Expense</button>
+            </div>
+            <div class="row" style="margin-bottom:8px;">
+              <button class="whatsapp" onclick="exportMonthlyCashbookExcel()">Export Monthly Cashbook (.xlsx / Excel)</button>
+              <button class="secondary" onclick="exportBiWeeklySettlementExcel()">Export Bi-Weekly Settlement (.xlsx / Excel)</button>
+              <button class="ghost" onclick="exportCombinedFinanceExcel()">Export Both Combined (.xls)</button>
+            </div>
+            <div class="kpi-4">
+              <div><span>Daily Sale (Today)</span><strong id="plDailySale">LKR 0</strong></div>
+              <div><span>Bi-Weekly Sale (14d / Cycle)</span><strong id="plBiWeekSale">LKR 0</strong></div>
+              <div><span>Monthly Sale (Month)</span><strong id="plMonthlySale">LKR 0</strong></div>
+              <div><span>Auto Net Profit</span><strong id="plAutoNetProfit">LKR 0</strong></div>
+            </div>
+            <div class="kpi-4">
+              <div><span>Total Sales Revenue</span><strong id="plRevenue">LKR 0</strong></div>
+              <div><span>Gross Profit (Items)</span><strong id="plGrossProfit">LKR 0</strong></div>
+              <div><span>Total Expenses</span><strong id="plExpenses">LKR 0</strong></div>
+              <div><span>Net Profit (Gross - Exp)</span><strong id="plNetProfit">LKR 0</strong></div>
+            </div>
+            <table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Action</th></tr></thead><tbody id="expenseBody"></tbody></table>
+          </div>
+        </section>
+
+        <!-- CUSTOMERS -->
+        <section id="tab-customers" class="panel">
+          <div class="card">
+            <div class="row no-print" style="justify-content:flex-end; margin-bottom:8px;"><button type="button" class="ghost" onclick="resetTab('customers')">Reset Customers</button></div>
+            <div class="subtabs">
+              <button class="subtab-btn active" id="subAllBtn" onclick="switchCustSub('all')">All Customers</button>
+              <button class="subtab-btn" id="subLoyaltyBtn" onclick="switchCustSub('loyalty')">Loyalty Customers</button>
+            </div>
+            <div id="custAllPanel">
+              <h2>Customers Details</h2>
+              <div class="row"><input id="cName" placeholder="Customer Name" style="flex:1; min-width:140px;" /><input id="cCity" placeholder="City" style="width:120px;" /><input id="cAddr" placeholder="Address" style="flex:1; min-width:160px;" /><input id="cP1" placeholder="Phone 1" style="width:120px;" /><input id="cP2" placeholder="Phone 2" style="width:120px;" /><input id="cEmail" placeholder="Email" style="width:150px;" /><input id="cCardNo" placeholder="Loyalty Card #" style="width:140px;" /><label><input type="checkbox" id="cLoyal" /> Loyalty</label><button onclick="saveCustomer()">Save</button></div>
+              <table><thead><tr><th>Name</th><th>City</th><th>Address</th><th>Phone 1</th><th>Phone 2</th><th>Loyalty Card</th><th>Orders</th><th>Returns</th><th>Spend</th><th>Loyalty</th><th>Actions</th></tr></thead><tbody id="custBody"></tbody></table>
+            </div>
+            <div id="custLoyaltyPanel" class="hide">
+              <h2>Loyalty Customers &amp; Card Details</h2>
+              <div class="row" style="margin-bottom:10px;">
+                <input id="loyaltySearch" placeholder="Search Loyalty Card #, Name, or Phone..." style="flex:1; min-width:220px;" oninput="renderAll()" />
+              </div>
+              <div id="loyaltyCardSummary" class="cust-banner hide"></div>
+              <table><thead><tr><th>Card #</th><th>Name</th><th>City</th><th>Phone 1</th><th>Tier / Status</th><th>Orders</th><th>Returns</th><th>Total Spend</th><th>Last Order</th></tr></thead><tbody id="loyaltyBody"></tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- INVOICE (CREATE + SAVED + PREVIEW) -->
+        <section id="tab-invoice" class="panel">
+          <div class="card no-print">
+              <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">            <h2 style="border:none; margin:0; padding:0;">Create Custom Invoice</h2><button type="button" class="ghost" onclick="resetTab('invoice')">Reset</button></div>
+            <div class="row">
+              <label style="font-size:13px; font-weight:700;">Invoice #:</label>
+              <input id="ciInvNo" type="number" min="1" style="width:120px;" />
+              <input id="ciName" placeholder="Customer Name *" style="flex:1; min-width:160px;" />
+              <input id="ciCity" placeholder="City" style="width:130px;" />
+              <input id="ciAddr" placeholder="Address" style="flex:1; min-width:180px;" />
+            </div>
+            <div class="row">
+              <input id="ciPhone1" placeholder="Phone 1" style="width:140px;" />
+              <input id="ciPhone2" placeholder="Phone 2" style="width:140px;" />
+              <input id="ciEmail" type="email" placeholder="Email" style="flex:1; min-width:160px;" />
+              <select id="ciMode" style="width:140px;"><option value="Cash">Cash</option><option value="Bank Transfer">Bank Transfer</option><option value="COD">COD</option><option value="Debit Card">Debit Card</option><option value="Shop Walk">Shop Walk</option></select>
+              <input id="ciWaybill" placeholder="WayBill ID" style="width:130px;" />
+              <input id="ciCourier" type="number" min="0" value="0" placeholder="Courier" style="width:100px;" />
+              <select id="ciStatus" style="width:115px;"><option value="Paid">Paid</option><option value="Pending">Pending</option></select>
+            </div>
+            <div class="row">
+              <input id="ciItemName" placeholder="Item / Frock Name *" style="flex:2; min-width:180px;" />
+              <input id="ciSizes" placeholder="Sizes (e.g. M, L)" style="width:120px;" />
+              <input id="ciQty" type="number" min="1" value="1" placeholder="Qty" style="width:75px;" />
+              <input id="ciPrice" type="number" min="0" placeholder="Unit Price" style="width:115px;" />
+              <input id="ciDisc" type="number" min="0" value="0" placeholder="Discount" style="width:100px;" />
+              <button type="button" class="ghost" onclick="addCustomInvItem()">+ Add Item</button>
+            </div>
+            <table><thead><tr><th>Item</th><th>Sizes</th><th>Qty</th><th>Price</th><th>Disc</th><th>Net</th><th></th></tr></thead><tbody id="ciItemsBody"></tbody></table>
+            <div class="row" style="margin-top:10px;">
+              <button onclick="saveCustomInvoice()">Save &amp; Create Invoice</button>
+              <button type="button" class="secondary" onclick="resetCustomInvoiceForm()">Clear Form</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card no-print">
+              <h2>Saved Invoices</h2>
+              <div class="row"><input id="invSearch" placeholder="Search Inv #, Customer, Phone, WayBill..." style="flex:1;" oninput="renderAll()" /></div>
+              <table><thead><tr><th>Inv #</th><th>Customer</th><th>Mode</th><th>Net</th><th>Status</th><th>Actions</th></tr></thead><tbody id="invBody"></tbody></table>
+            </div>
+            <div class="card">
+              <h2>Selected Customer Invoice</h2>
+              <div id="a4Selected">Select an invoice to view.</div>
+              <div class="row no-print" style="margin-top:12px;">
+                <button onclick="printSelectedPDF()">Download PDF</button>
+                <button class="ghost" onclick="viewInvoicePDF(selectedSale)">PDF View</button>
+                <button class="whatsapp" onclick="downloadBillJPG(selectedSale)">Save JPG</button>
+                <button class="secondary" onclick="downloadBillHTML(selectedSale)">Download Bill (.html)</button>
+                <button class="secondary" onclick="openInGoogleDrive(selectedSale)">Open in Drive</button>
+                <button class="whatsapp" onclick="shareInvoice('wa', selectedSale)">WhatsApp</button>
+                <button class="wabiz" onclick="shareInvoice('wabiz', selectedSale)">WA Business</button>
+                <button class="mail" onclick="shareInvoice('mail', selectedSale)">Mail</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- COURIER DETAILS -->
+        <section id="tab-courier" class="panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">              <h2 style="border:none; margin:0; padding:0;">Courier Details (Date-wise)</h2><button type="button" class="ghost" onclick="resetTab('courier')">Reset</button></div>
+              <div class="kpi-4">
+                <div><span>Unsettled Courier Orders</span><strong id="csUnsettledCount">0</strong></div>
+                <div><span>Unsettled Receivable</span><strong id="csUnsettledAmt">LKR 0</strong></div>
+                <div><span>Settled Orders</span><strong id="csSettledCount">0</strong></div>
+                <div><span>Settled Payout Total</span><strong id="csSettledAmt">LKR 0</strong></div>
+              </div>
+              <div class="row">
+                <input id="courierSearch" placeholder="Search by Name, WayBill, Invoice #, Remark, or Phone..." style="flex:1; min-width:220px;" oninput="renderCourierTab()" />
+                <input id="courierDateFilter" type="date" onchange="renderCourierTab()" />
+                <select id="courierStatusFilter" onchange="renderCourierTab()" style="width:130px;">
+                  <option value="">All Status</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Delivered">Deliver</option>
+                  <option value="Returned">Returned</option>
+                </select>
+                <select id="courierSettleFilter" onchange="renderCourierTab()" style="width:140px;">
+                  <option value="">All Settlement</option>
+                  <option value="unsettled">Unsettled</option>
+                  <option value="settled">Settled ✓</option>
+                </select>
+                <button class="ghost" onclick="courierSearch.value=''; courierDateFilter.value=''; courierStatusFilter.value=''; courierSettleFilter.value=''; renderCourierTab()">Clear</button>
+              </div>
+              <div id="dateWiseCourierList"></div>
+            </div>
+            <div class="card">
+              <h2>Edit Courier Order</h2>
+              <div id="editCourierPanel" class="hide" style="background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:14px;">
+                <h3 style="margin-top:0;">Editing <span id="edInvLabel"></span></h3>
+                <div class="row"><input id="edCustName" placeholder="Customer Name" style="flex:1;" /><input id="edCity" placeholder="City" style="width:130px;" /></div>
+                <div class="row"><input id="edAddress" placeholder="Address" style="flex:1;" /></div>
+                <div class="row"><input id="edPhone1" placeholder="Phone 1" style="flex:1;" /><input id="edPhone2" placeholder="Phone 2" style="flex:1;" /></div>
+                <div class="row"><input id="edWaybill" placeholder="WayBill ID" style="flex:1;" /><input id="edCourier" type="number" min="0" placeholder="Courier" style="width:120px;" /></div>
+                <div class="row"><input id="edRemark" placeholder="Courier Remark / Note (e.g. Call before delivery, Rescheduled)" style="flex:1;" /></div>
+                <div class="row"><label><input type="checkbox" id="edSentCourier" /> Sent to Courier</label><label><input type="checkbox" id="edSettled" /> Settled (Bi-weekly Payout)</label><select id="edDeliveryStatus"><option value="Pending">Pending</option><option value="Delivered">Deliver</option><option value="Returned">Returned</option></select><select id="edPayStatus"><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div>
+                <div class="row" style="margin-bottom:0;"><button onclick="saveEditedCourierOrder()">Save Changes</button><button class="danger" onclick="deleteInvoice(editOrderInv)">Delete Order</button><button class="ghost" onclick="editCourierPanel.classList.add('hide'); courierEditHint.classList.remove('hide');">Cancel</button></div>
+              </div>
+              <p id="courierEditHint" style="color:var(--muted); margin:0;">Select <strong>Edit</strong> on any order to update WayBill ID, address, courier fee, tick, or delivery status.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- RETURN & EXCHANGE -->
+        <section id="tab-returns" class="panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">              <h2 style="border:none; margin:0; padding:0;">Return &amp; Exchange</h2><button type="button" class="ghost" onclick="resetTab('returns')">Reset</button></div>
+              <div class="row">
+                <select id="reType" onchange="onRetTypeChange()" style="width:130px;"><option value="Return">Return</option><option value="Exchange">Exchange</option></select>
+                <select id="reChannel" style="width:175px;" onchange="onReturnChannelChange()">
+                  <option value="Walk in Customer">Walk in Customer</option>
+                  <option value="COD">COD</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+                <input id="reSearch" list="reLookupList" placeholder="Type Name, WayBill, Invoice #, or Phone..." style="flex:1.4; min-width:200px;" oninput="onReturnLookupInput()" onchange="onReturnLookupInput()" />
+                <datalist id="reLookupList"></datalist>
+                <select id="reCust" style="flex:1; min-width:165px;" onchange="onReturnCustSelect()"><option value="">-- Select Customer --</option></select>
+                <input id="reInvRef" placeholder="Invoice # (optional)" style="width:130px;" />
+              </div>
+              <h3>Returned Frock (Auto-adds back to Live Stock)</h3>
+              <div class="row"><select id="reOutProd" style="flex:2; min-width:220px;"></select><input id="reOutQty" type="number" min="1" value="1" style="width:80px;" /></div>
+              <div id="exchangeOutWrap" class="hide"><h3>Replacement Frock (Auto-deducts from Live Stock)</h3><div class="row"><select id="reInProd" style="flex:2; min-width:220px;"></select><input id="reInQty" type="number" min="1" value="1" style="width:80px;" /></div></div>
+              <div class="row"><input id="reReason" placeholder="Reason / Note" style="flex:1;" /><button onclick="processReturnExchange()">Process &amp; Update Stock</button></div>
+            </div>
+            <div class="card"><h2>Return &amp; Exchange History</h2><table><thead><tr><th>Date</th><th>Type</th><th>Mode</th><th>Customer</th><th>Returned</th><th>Exchange</th><th>Action</th></tr></thead><tbody id="reBody"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- BARCODE / QR LABEL PRINTING -->
+        <section id="tab-labels" class="panel">
+          <div class="card no-print">
+            <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">
+              <h2 style="border:none; margin:0; padding:0;">Barcode / QR Tag Label Creator &amp; Printing</h2>
+              <button type="button" class="ghost" onclick="resetTab('labels')">Reset</button>
+            </div>
+            <p style="font-size:13px; color:var(--muted); margin-top:0;">Live Stock එකෙන් ඇඳුමක් තෝරාගෙන හෝ අලුතින් නම, SKU, Size සහ මිල ඇතුළත් කර ඇඳුමෙන් ඇඳුමට (garment by garment) Barcode / QR Tags සාදා Print කරගන්න.</p>
+            <div class="row">
+              <select id="lblProd" style="flex:2; min-width:220px;" onchange="fillLabelFromProduct()">
+                <option value="">-- Live Stock එකෙන් තෝරන්න (හෝ පහතින් Type කරන්න) --</option>
+              </select>
+              <button type="button" class="ghost" onclick="fillLabelFromProduct()">Auto Fill</button>
+            </div>
+            <div class="row">
+              <input id="lblSku" placeholder="SKU / Barcode * (e.g. ORA-F01)" style="flex:1; min-width:150px;" />
+              <input id="lblName" placeholder="ඇඳුමේ නම / Item Name *" style="flex:2; min-width:180px;" />
+              <input id="lblSize" placeholder="Size (e.g. M, L)" style="width:120px;" />
+              <input id="lblPrice" type="number" min="0" placeholder="Price (LKR) *" style="width:125px;" />
+              <input id="lblCopies" type="number" min="1" max="100" value="1" placeholder="Qty" style="width:80px;" />
+              <button type="button" onclick="addLabelToQueue()">+ Add Tag</button>
+            </div>
+            <div class="row" style="margin-top:4px;">
+              <button type="button" class="whatsapp" onclick="addAllStockToLabels()">+ Add All Live Stock</button>
+              <button type="button" class="secondary" onclick="clearLabelQueue()">Clear All Tags</button>
+              <button type="button" onclick="printLabelsSheet()">Print All Tags</button>
+            </div>
+            <table style="margin-top:8px;">
+              <thead><tr><th>SKU</th><th>ඇඳුම (Item Name)</th><th>Size</th><th>Price</th><th>Copies</th><th>Action</th></tr></thead>
+              <tbody id="labelQueueBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Tag Preview (Barcode / QR)</h3>
+            <div id="labelGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(195px, 1fr)); gap:12px;"></div>
+          </div>
+        </section>
+
+                <!-- DAILY WORK LIST -->
+        <section id="tab-worklist" class="panel">
+          <div class="card">
+            <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">
+              <h2 style="border:none; margin:0; padding:0;">Daily Work List</h2>
+              <button type="button" class="ghost" onclick="resetTab('worklist')">Reset</button>
+            </div>
+            <div class="row">
+              <input id="wlTitle" placeholder="Task / Work Description *" style="flex:2; min-width:220px;" />
+              <select id="wlAssignee" style="min-width:190px;"></select>
+              <select id="wlPriority" style="width:120px;">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <input id="wlDue" type="date" style="width:145px;" />
+              <button onclick="addWorkTask()">Add Task</button>
+            </div>
+            <div class="kpi-4">
+              <div><span>Total Tasks</span><strong id="wlTotal">0</strong></div>
+              <div><span>Pending</span><strong id="wlPending">0</strong></div>
+              <div><span>In Progress</span><strong id="wlInProg">0</strong></div>
+              <div><span>Completed</span><strong id="wlDone">0</strong></div>
+            </div>
+            <div class="row">
+              <input id="wlSearch" placeholder="Search tasks..." style="flex:1; min-width:180px;" oninput="renderWorkList()" />
+              <select id="wlFilterStatus" onchange="renderWorkList()" style="width:140px;">
+                <option value="">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Done">Done</option>
+              </select>
+              <select id="wlFilterAssignee" onchange="renderWorkList()" style="min-width:170px;"></select>
+              <button class="ghost" onclick="wlSearch.value=''; wlFilterStatus.value=''; wlFilterAssignee.value=''; renderWorkList()">Clear Filter</button>
+            </div>
+            <table>
+              <thead><tr><th>Done</th><th>Task</th><th>Assigned To</th><th>Priority</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="wlBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- CHAT (PRIVATE & PUBLIC) -->
+        <section id="tab-chat" class="panel">
+          <div class="card">
+            <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">
+              <h2 style="border:none; margin:0; padding:0;">Team Chat (Public &amp; Private)</h2>
+              <button type="button" class="ghost" onclick="resetTab('chat')">Reset</button>
+            </div>
+            <div class="subtabs">
+              <button class="subtab-btn active" id="chatPublicBtn" onclick="switchChatMode('public')">Public Chat (All Staff)</button>
+              <button class="subtab-btn" id="chatPrivateBtn" onclick="switchChatMode('private')">Private Chat (Direct)</button>
+            </div>
+            <div class="row" id="chatPrivateBar" style="display:none;">
+              <label style="font-size:13px; font-weight:700;">Message To:</label>
+              <select id="chatTargetSelect" style="min-width:220px;" onchange="renderChat()"></select>
+            </div>
+            <div id="chatMessages" style="height:340px; overflow-y:auto; border:1px solid var(--line); border-radius:10px; padding:12px; background:#fcfaf7; display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
+            <div class="row" style="margin-bottom:0;">
+              <input id="chatInput" placeholder="Type a message..." style="flex:1; min-width:200px;" onkeydown="if(event.key==='Enter')sendChatMessage()" />
+              <button onclick="sendChatMessage()">Send</button>
+              <button class="danger" onclick="clearCurrentChat()">Clear Chat</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- REPORTS & EXPORT -->
+        <section id="tab-reports" class="panel">
+          <div class="card">
+              <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">            <h2 style="border:none; margin:0; padding:0;">Reports &amp; CSV Export (Excel Ready)</h2><button type="button" class="ghost" onclick="resetTab('reports')">Reset</button></div>
+            <p style="color:var(--muted); margin-top:0;">Download clean CSV spreadsheets to open directly in Microsoft Excel for bi-weekly courier payouts, sales tracking, and stock audits.</p>
+            <div class="row">
+              <button class="whatsapp" onclick="exportMonthlyCashbookExcel()">Export Monthly Cashbook (Excel)</button>
+              <button class="secondary" onclick="exportBiWeeklySettlementExcel()">Export Bi-Weekly Settlement (Excel)</button>
+              <button onclick="exportCSV('sales')">Export Sales &amp; Courier CSV</button>
+              <button class="secondary" onclick="exportCSV('expenses')">Export Expenses CSV</button>
+              <button class="ghost" onclick="exportCSV('stock')">Export Live Stock CSV</button>
+              <button class="ghost" onclick="exportCSV('customers')">Export Customers CSV</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Staff / Cashier Sales Log</h2>
+            <table><thead><tr><th>Staff / Cashier</th><th>Orders</th><th>Gross / Net Sales</th><th>Profit</th><th>Last Activity</th></tr></thead><tbody id="staffLogBody"></tbody></table>
+          </div>
+          <div class="card">
+            <h2>Sales Summary by Date Range</h2>
+            <div class="row">
+              <label style="font-size:13px;">From:</label><input id="repFrom" type="date" onchange="renderReports()" />
+              <label style="font-size:13px;">To:</label><input id="repTo" type="date" onchange="renderReports()" />
+              <button class="ghost" onclick="repFrom.value=''; repTo.value=''; renderReports()">All Time</button>
+            </div>
+            <div class="kpi-4">
+              <div><span>Orders</span><strong id="repOrders">0</strong></div>
+              <div><span>Total Sales</span><strong id="repSales">LKR 0</strong></div>
+              <div><span>Total Courier</span><strong id="repCourier">LKR 0</strong></div>
+              <div><span>Gross Profit</span><strong id="repProfit">LKR 0</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="tab-settings" class="panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="row" style="justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:12px;">              <h2 style="border:none; margin:0; padding:0;">Shop, Invoice &amp; System Settings</h2><button type="button" class="ghost" onclick="resetTab('settings')">Reset</button></div>
+              <div class="row"><input id="cfgShopName" placeholder="Shop Name" style="flex:1;" /><input id="cfgPhone" placeholder="Shop Phone" style="width:160px;" /></div>
+              <div class="row"><input id="cfgAddress" placeholder="Shop Address" style="flex:1;" /><input id="cfgLogo" placeholder="Logo File" style="width:200px;" /></div>
+              <div class="row"><input id="cfgPrefix" placeholder="Prefix" style="width:100px;" /><input id="cfgNextInv" type="number" min="1" placeholder="Next Invoice #" style="width:130px;" title="Next Invoice Number" /><input id="cfgCurrency" placeholder="Currency (LKR)" style="width:110px;" /><input id="cfgTax" type="number" min="0" step="0.1" placeholder="Tax %" style="width:95px;" /><input id="cfgLowStock" type="number" min="0" placeholder="Low Stock" style="width:100px;" /></div>
+              <div class="row"><input id="cfgCourier" type="number" min="0" placeholder="Default Courier" style="width:150px;" /><input id="cfgLoyaltyOrders" type="number" min="1" placeholder="Loyalty Orders" style="width:140px;" /><select id="cfgDefaultMode" style="width:160px;"><option value="Cash">Cash</option><option value="Shop Walk">Shop Walk</option><option value="Bank Transfer">Bank Transfer</option><option value="COD">COD</option><option value="Debit Card">Debit Card</option></select></div>
+              <div class="row"><input id="cfgInvNote" placeholder="Invoice Footer Note / Policy" style="flex:1;" /></div>
+              <div class="row"><label><input type="checkbox" id="cfgShowProfit" /> Show Profit on Billing</label><label><input type="checkbox" id="cfgAutoPrint" /> Auto PDF after Sale</label><label><input type="checkbox" id="cfgAutoSync" /> Auto Cloud Sync (5s)</label></div>
+              <div class="row"><button onclick="saveCoreSettings()">Save Settings</button><button class="ghost" onclick="changePin()">Change PIN</button></div>
+            </div>
+            <div class="card">
+              <h2>Live Cloud Sync &amp; Custom Settings</h2>
+              <div class="row"><input id="cfgSyncUrl" placeholder="Cloud Endpoint URL (e.g. Firebase .json)" style="flex:1;" /><input id="cfgSyncKey" placeholder="Room ID" style="width:140px;" /></div>
+              <div class="row"><button onclick="saveSyncConfig()">Save Cloud</button><button class="secondary" onclick="syncCloud('pull')">Pull</button><button class="secondary" onclick="syncCloud('push')">Push</button></div>
+              <div class="row"><input id="kvKey" placeholder="Key (e.g. driveUrl)" style="flex:1;" /><input id="kvVal" placeholder="Value" style="flex:1;" /><button onclick="saveCustomKV()">Add</button></div>
+              <table><thead><tr><th>Key</th><th>Value</th><th>Action</th></tr></thead><tbody id="kvBody"></tbody></table>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Staff Management (Add / Edit Roles)</h2>
+            <div class="row">
+              <input id="stName" placeholder="Staff Name (e.g. Saumya)" style="flex:1; min-width:160px;" />
+              <input id="stRole" placeholder="Role / Title (e.g. Operations Manager)" style="flex:1; min-width:180px;" />
+              <button onclick="saveStaffMember()">Save Staff</button>
+            </div>
+            <table>
+              <thead><tr><th>Order</th><th>Name</th><th>Role / Designation</th><th>Actions</th></tr></thead>
+              <tbody id="staffMgmtBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Advanced Config Editor (Raw JSON)</h2>
+            <textarea id="rawConfigArea" rows="7" style="width:100%; font-family:Consolas,monospace; font-size:13px;"></textarea>
+            <div class="row" style="margin-top:10px;"><button onclick="applyRawConfig()">Apply JSON</button><button class="danger" onclick="resetDemoStock()">Reset Sample Stock</button></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- PDF VIEW MODAL -->
+  <div id="pdfModal" class="no-print">
+    <div class="pdf-dialog">
+      <div class="pdf-head">
+        <strong id="pdfModalTitle">Invoice PDF View</strong>
+        <div class="row" style="margin:0;">
+          <button onclick="printPdfFrame()">Print / Save PDF</button>
+          <button class="whatsapp" onclick="downloadBillJPG(currentPdfSale)">Save JPG</button>
+          <button class="secondary" onclick="openDriveForCurrentPdf()">Open in Drive</button>
+          <button class="danger" onclick="closePdfModal()">Close</button>
+        </div>
+      </div>
+      <iframe id="pdfFrame" style="flex:1; width:100%; border:0; background:#525659;"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const SIZES = ["XS","S","M","L","XL","2XL","3XL","4XL","5XL","6XL"];
+    const DB_KEY = "ORA_POS_V4_9_LIVE";
+    const PIN_KEY = "ORA_POS_PIN";
+    if (!localStorage.getItem(PIN_KEY)) localStorage.setItem(PIN_KEY, "1234");
+    const bus = ("BroadcastChannel" in window) ? new BroadcastChannel("ORA_POS_BUS") : null;
+
+    const seed = {
+      updatedAt: 0,
+      shop: { name: "ORA Clothing", address: "Mirigama, Sri Lanka", phone: "0704192260", logo: "NEW PROFILE.jpg", prefix: "INV-", footerNote: "Thank you for shopping with ORA Clothing. Strictly No Exchange & No Return policy applies." },
+      settings: { currency: "LKR", taxPct: 0, lowStock: 3, defaultCourier: 350, loyaltyOrders: 2, defaultMode: "Cash", showProfitOnBilling: true, autoPrint: false, autoSync: false, syncUrl: "", syncKey: "ora-mirigama", invoiceTheme: "theme-classic", custom: {} },
+      products: [],
+      discounts: [
+        { id: "D0", name: "No Discount", type: "percent", value: 0 }
+      ],
+      staffList: [
+        { id: "ST1", name: "Saumya", role: "Operations Manager" },
+        { id: "ST2", name: "Randi", role: "Managing Director" }
+      ],
+      worklist: [],
+      chats: [],
+      customers: [], sales: [], returns: [], expenses: [], invoiceSeq: 1001
+    };
+    let db = JSON.parse(localStorage.getItem(DB_KEY) || "null") || seed;
+    if (!db.shop) db.shop = { ...seed.shop };
+    if (!db.settings) db.settings = { ...seed.settings, custom: {} };
+    if (!db.returns) db.returns = [];
+    if (!db.expenses) db.expenses = [];
+    if (!db.staffList || !db.staffList.length) db.staffList = [
+      { id: "ST1", name: "Saumya", role: "Operations Manager" },
+      { id: "ST2", name: "Randi", role: "Managing Director" }
+    ];
+    if (!db.worklist) db.worklist = [];
+    if (!db.chats) db.chats = [];
+    let chatMode = "public", editStaffId = null, labelQueue = [];
+    let cart = [], ciItems = [], editSku = null, editDiscId = null, editCustId = null, editOrderInv = null, lastSale = null, selectedSale = null, customInvNo = null, currentPdfSale = null, activeStaff = localStorage.getItem("ORA_POS_STAFF") || db.staffList[0].name;
+
+    const saveDB = (skipCloud = false) => {
+      db.updatedAt = Date.now();
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      bus?.postMessage({ type: "DB_UPDATE", updatedAt: db.updatedAt });
+      if (!skipCloud && db.settings.autoSync) syncCloud("push", true);
+    };
+    const fmt = n => (db.settings.currency || "LKR") + " " + Number(n || 0).toLocaleString("en-LK", { maximumFractionDigits: 0 });
+    const normP = s => (s || "").replace(/\D/g, "");
+    const logoSrc = () => db.shop.logo || "NEW PROFILE.jpg";
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+
+    function updateClockAndGreeting() {
+      const now = new Date(), h = now.getHours();
+      greetingText.textContent = h < 12 ? "Good morning, ORA Clothing" : (h < 17 ? "Good afternoon, ORA Clothing" : "Good evening, ORA Clothing");
+      liveClock.textContent = now.toLocaleDateString("en-GB", { weekday: "long", year: "numeric", month: "long", day: "numeric" }) + " · " + now.toLocaleTimeString("en-GB");
+    }
+    setInterval(updateClockAndGreeting, 1000); updateClockAndGreeting();
+
+    function applyBranding() {
+      document.querySelectorAll(".brand-img").forEach(img => { img.src = logoSrc(); img.style.display = "block"; });
+      kProfitBox.classList.toggle("hide", db.settings.showProfitOnBilling === false);
+      homeDetails.innerHTML = `<strong>${db.shop.name}</strong><br/>${db.shop.address}<br/>Tel: <strong>${db.shop.phone}</strong>`;
+    }
+    function setInvoiceTheme(theme) { db.settings.invoiceTheme = theme; saveDB(); renderA4("a4Preview", lastSale || db.sales[0]); if (selectedSale) renderA4("a4Selected", selectedSale); }
+
+    function unlockApp() { if (pinInput.value.trim() === localStorage.getItem(PIN_KEY)) { lockScreen.style.display = "none"; pinInput.value = ""; } else alert("Incorrect PIN"); }
+    function lockApp() { lockScreen.style.display = "flex"; }
+    function changePin() { const p = prompt("Enter new PIN (min 4 digits):"); if (p && p.trim().length >= 4) { localStorage.setItem(PIN_KEY, p.trim()); alert("PIN updated."); } }
+
+    function renderSizeChecks() { sizeChecks.innerHTML = SIZES.map(sz => `<label class="size-chip"><input type="checkbox" class="sz-cb" value="${sz}" /> ${sz}</label>`).join(""); }
+    function setAllSizes(c) { document.querySelectorAll(".sz-cb").forEach(cb => cb.checked = c); }
+    function getSelectedSizes() { return [...document.querySelectorAll(".sz-cb:checked")].map(cb => cb.value); }
+
+    function switchTab(name) { document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name)); document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name)); renderAll(); }
+    function switchCustSub(w) { subAllBtn.classList.toggle("active", w === "all"); subLoyaltyBtn.classList.toggle("active", w === "loyalty"); custAllPanel.classList.toggle("hide", w !== "all"); custLoyaltyPanel.classList.toggle("hide", w !== "loyalty"); }
+
+    function syncInvNumberInputs(force = false) {
+      if (force || !bInvNo.value) bInvNo.value = db.invoiceSeq || 1001;
+      if (force || !ciInvNo.value) ciInvNo.value = customInvNo || (db.invoiceSeq || 1001);
+    }
+    function resetBillingInvNo() { bInvNo.value = db.invoiceSeq || 1001; }
+
+    function changeActiveStaff(val) {
+      activeStaff = val || "Saumya";
+      localStorage.setItem("ORA_POS_STAFF", activeStaff);
+      populateStaffDropdowns();
+      renderChat();
+    }
+    function onModeChange() {
+      const m = bMode.value, needsWB = (m === "COD" || m === "Bank Transfer" || m === "Debit Card");
+      const isAdv = (m === "Advance / Partial");
+      courierBox.classList.toggle("hide", !(m === "COD" || m === "Bank Transfer"));
+      waybillBox.classList.toggle("hide", !needsWB);
+      advanceBox.classList.toggle("hide", !isAdv);
+      if (!(m === "COD" || m === "Bank Transfer")) bCourier.value = 0; else if (!+bCourier.value) bCourier.value = db.settings.defaultCourier || 0;
+      if (!needsWB) bWaybill.value = "";
+      if (!isAdv) bAdvance.value = 0;
+      const st = (m === "COD" || isAdv) ? "Pending" : "Paid";
+      statusBadge.textContent = "Status: " + st; statusBadge.className = "badge " + (st === "Paid" ? "paid" : "pending"); renderCart();
+    }
+
+    function showCustomerBanner(c) {
+      if (!c || !(c.orders || c.totalSpend || c.returns)) { custHistoryBanner.classList.add("hide"); return; }
+      const isLoyal = c.loyalty || (c.orders || 0) >= Number(db.settings.loyaltyOrders || 2);
+      custHistoryBanner.classList.remove("hide");
+      custHistoryBanner.innerHTML = `<div><strong>Repeat Customer:</strong> ${c.name} ${isLoyal ? '<span class="badge paid">Loyalty</span>' : ""}</div><div>Orders: <strong>${c.orders || 0}</strong> · Returns: <strong>${c.returns || 0}</strong> · Spend: <strong>${fmt(c.totalSpend || 0)}</strong></div>`;
+    }
+    function autoFillCustomer() {
+      const q = bcSearch.value.trim().toLowerCase();
+      const c = db.customers.find(x => (x.name && x.name.toLowerCase() === q) || (x.phone1 && x.phone1 === normP(q)) || (x.phone2 && x.phone2 === normP(q)) || (`${x.name} (${x.phone1 || ""})`.toLowerCase() === q));
+      if (c) { bcName.value = c.name || ""; bcCity.value = c.city || ""; bcAddress.value = c.address || ""; bcPhone1.value = c.phone1 || ""; bcPhone2.value = c.phone2 || ""; bcEmail.value = c.email || ""; showCustomerBanner(c); } else showCustomerBanner(null);
+    }
+    function tryPhoneFill(v) { const p = normP(v); if (p.length < 9) return; const c = db.customers.find(x => x.phone1 === p || x.phone2 === p); if (c) { if (!bcName.value.trim()) { bcName.value = c.name || ""; bcCity.value = c.city || ""; bcAddress.value = c.address || ""; bcPhone2.value = c.phone2 || ""; bcEmail.value = c.email || ""; } showCustomerBanner(c); } }
+    function clearCustomer() { bcSearch.value = bcName.value = bcCity.value = bcAddress.value = bcPhone1.value = bcPhone2.value = bcEmail.value = ""; showCustomerBanner(null); }
+
+    function addToCart() {
+      const p = db.products.find(x => x.sku === bProd.value), qty = Math.max(1, +bQty.value || 1);
+      if (!p || p.stock < qty) return alert("Insufficient stock.");
+      const sizes = getSelectedSizes(), rule = db.discounts.find(d => d.id === bDiscRule.value) || { type: "percent", value: 0 }, gross = p.price * qty;
+      const disc = rule.type === "percent" ? Math.round((gross * rule.value) / 100) : Math.min(gross, rule.value * qty);
+      cart.push({ sku: p.sku, name: p.name, sizes: sizes.length ? sizes.join(", ") : (p.sizes || "-"), qty, cost: p.cost, price: p.price, disc });
+      bQty.value = 1; setAllSizes(false); renderCart();
+    }
+    function removeCart(i) { cart.splice(i, 1); renderCart(); }
+    function clearCart() { cart = []; bCourier.value = 0; bWaybill.value = ""; renderCart(); }
+
+    function computeCart() {
+      let gross = 0, discSum = 0, costSum = 0;
+      cart.forEach(c => { gross += c.price * c.qty; discSum += c.disc; costSum += c.cost * c.qty; });
+      const itemsNet = Math.max(0, gross - discSum), tax = Math.round((itemsNet * (Number(db.settings.taxPct) || 0)) / 100);
+      const m = bMode.value, courier = (m === "COD" || m === "Bank Transfer") ? Math.max(0, +bCourier.value || 0) : 0;
+      const net = itemsNet + tax + courier, profit = itemsNet - costSum, margin = itemsNet ? ((profit / itemsNet) * 100).toFixed(1) : "0.0";
+      return { gross, discSum, itemsNet, tax, courier, net, costSum, profit, margin };
+    }
+    function renderCart() {
+      cartBody.innerHTML = cart.map((c, i) => `<tr><td>${c.name}</td><td>${c.sizes}</td><td>${c.qty}</td><td>${c.price}</td><td>${c.disc}</td><td>${c.price * c.qty - c.disc}</td><td><button class="danger" onclick="removeCart(${i})">x</button></td></tr>`).join("");
+      const calc = computeCart();
+      const adv = bMode.value === "Advance / Partial" ? Math.max(0, +bAdvance.value || 0) : 0;
+      const bal = Math.max(0, calc.net - adv);
+      if (bBalanceLabel) bBalanceLabel.textContent = `Bal: ${fmt(bal)}`;
+      kGross.textContent = fmt(calc.gross); kDisc.textContent = fmt(calc.discSum); kCourier.textContent = fmt(calc.courier); kNet.textContent = fmt(calc.net); kProfit.textContent = `${fmt(calc.profit)} (${calc.margin}%)`;
+      return { ...calc, advancePaid: adv, balanceDue: bal };
+    }
+
+    function buildInvoiceHTML(s) {
+      const prefix = db.shop.prefix || "INV-", theme = db.settings.invoiceTheme || "theme-classic";
+      const stampText = s.mode === "COD" && s.status === "Pending" ? "COD PENDING" : (s.status === "Paid" ? "PAID" : "PENDING");
+      return `
+        <div class="inv-sheet ${theme}">
+          <div>
+            <div class="inv-top-strip"></div>
+            <div class="inv-head">
+              <div class="inv-brand">
+                <img src="${logoSrc()}" alt="${db.shop.name}" onerror="this.style.display='none'" />
+                <div><div style="font-size:18px;font-weight:700;">${db.shop.name}</div><div class="inv-brand-sub">${db.shop.address}<br/>Tel: ${db.shop.phone}</div></div>
+              </div>
+              <div class="inv-meta"><div class="inv-title">INVOICE</div><div><strong>${prefix}${s.inv}</strong></div><div>${s.date}</div></div>
+            </div>
+            <div class="inv-body">
+              <div class="inv-grid">
+                <div class="inv-box"><strong style="color:var(--inv-accent);">BILL TO</strong><br/><strong>${s.customerName}</strong><br/>${[s.address, s.city].filter(Boolean).join(", ") || "-"}<br/>${[s.phone1, s.phone2].filter(Boolean).join(" / ") || "-"}</div>
+                <div class="inv-box"><strong style="color:var(--inv-accent);">PAYMENT &amp; DISPATCH</strong><br/>Mode: <strong>${s.mode}</strong> · Status: <strong>${s.status}</strong><br/>WayBill ID: <strong>${s.waybill || "N/A"}</strong><br/>Delivery: <strong>${s.deliveryStatus || "Pending"}</strong> ${s.sentToCourier ? "· Sent ✓" : ""}</div>
+              </div>
+              <table class="inv-table"><thead><tr><th>Item</th><th>Sizes</th><th>Qty</th><th>Price</th><th>Disc</th><th>Net</th></tr></thead><tbody>${s.items.map(i => `<tr><td>${i.name}</td><td>${i.sizes}</td><td>${i.qty}</td><td>${fmt(i.price)}</td><td>${fmt(i.disc)}</td><td><strong>${fmt(i.price * i.qty - i.disc)}</strong></td></tr>`).join("")}</tbody></table>
+              <div class="inv-bottom">
+                <div class="inv-summary-wrap">
+                  <div class="inv-stamp">${stampText}</div>
+                  <div class="inv-totals"><div>Gross Sale: <strong>${fmt(s.gross)}</strong></div><div>Auto Discount: <strong>-${fmt(s.discSum)}</strong></div>${s.tax ? `<div>Tax: <strong>${fmt(s.tax)}</strong></div>` : ""}<div>Courier: <strong>${fmt(s.courier)}</strong></div><div class="inv-grand">Net Total: ${fmt(s.net)}</div></div>
+                </div>
+                <div class="inv-foot">${db.shop.footerNote || seed.shop.footerNote}</div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+    function renderA4(targetId, s) {
+      const el = document.getElementById(targetId);
+      if (!s) { el.innerHTML = buildInvoiceHTML({ inv: db.invoiceSeq || 1001, date: new Date().toLocaleDateString("en-GB"), customerName: "Walk-in Customer", city: "", address: "", phone1: "", phone2: "", mode: "Cash", status: "Paid", waybill: "", deliveryStatus: "Pending", sentToCourier: false, items: [], gross: 0, discSum: 0, tax: 0, courier: 0, net: 0 }); return; }
+      el.innerHTML = buildInvoiceHTML(s);
+    }
+
+    function buildPrintableDocument(s) {
+      const prefix = db.shop.prefix || "INV-";
+      return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${prefix}${s.inv}</title><style>@page{size:A4 portrait;margin:10mm}body{font-family:Calibri,Arial,sans-serif;margin:0;background:#fff;color:#1f1a16}.inv-sheet{--inv-accent:#7a5620;--inv-soft:#f6f0e4;--inv-border:#d8c6a8;--inv-banner:#1f1a16;--inv-banner-text:#f7efe2;width:100%;min-height:270mm;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--inv-border)}.inv-sheet.theme-obsidian{--inv-accent:#c59b48;--inv-soft:#f4f3f0;--inv-border:#2c2620;--inv-banner:#141210;--inv-banner-text:#f5d897}.inv-sheet.theme-rose{--inv-accent:#8f4a5b;--inv-soft:#fdf2f4;--inv-border:#e7c5ce;--inv-banner:#4a232d;--inv-banner-text:#fff3f6}.inv-top-strip{height:6px;background:var(--inv-accent)}.inv-head{background:var(--inv-banner);color:var(--inv-banner-text);padding:18px 24px;display:flex;justify-content:space-between;align-items:center}.inv-brand{display:flex;align-items:center;gap:14px}.inv-brand img{height:64px;background:#fff;padding:6px;border-radius:8px}.inv-brand-sub{font-size:12.5px;opacity:.9}.inv-meta{text-align:right;font-size:13px}.inv-title{font-size:22px;letter-spacing:3px;font-weight:700}.inv-body{padding:20px 24px;flex:1;display:flex;flex-direction:column}.inv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}.inv-box{background:var(--inv-soft);border:1px solid var(--inv-border);border-radius:8px;padding:12px 14px;font-size:13.5px;line-height:1.55}table{width:100%;border-collapse:collapse;font-size:13.5px}th{background:var(--inv-soft);color:var(--inv-accent);border-bottom:2px solid var(--inv-border);padding:8px 6px;text-align:left}td{border-bottom:1px solid var(--inv-border);padding:8px 6px}.inv-bottom{margin-top:auto;padding-top:18px}.inv-summary-wrap{display:flex;justify-content:space-between;align-items:flex-end}.inv-stamp{border:2px dashed var(--inv-accent);color:var(--inv-accent);padding:8px 14px;border-radius:8px;font-weight:700;letter-spacing:1.5px;font-size:13px}.inv-totals{min-width:260px;text-align:right;font-size:14px;line-height:1.8}.inv-grand{font-size:18px;font-weight:700;color:var(--inv-accent);border-top:2px solid var(--inv-border);padding-top:6px;margin-top:4px}.inv-foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--inv-border);font-size:12.5px;color:#6b5d52;text-align:center}</style></head><body>${buildInvoiceHTML(s)}</body></html>`;
+    }
+
+    function downloadBillHTML(s) {
+      if (!s) return alert("No invoice selected.");
+      const prefix = db.shop.prefix || "INV-";
+      const html = buildPrintableDocument(s);
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${prefix}${s.inv}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function getDriveUrl() {
+      const customDrive = db.settings?.custom?.driveUrl;
+      return (customDrive && String(customDrive).trim()) ? String(customDrive).trim() : "https://drive.google.com/drive/my-drive";
+    }
+    function openInGoogleDrive(s) {
+      const sale = s || lastSale || db.sales[0];
+      if (!sale) return alert("No invoice selected.");
+      downloadBillHTML(sale);
+      window.open(getDriveUrl(), "_blank");
+    }
+
+    function viewInvoicePDF(s) {
+      const sale = s || lastSale || db.sales[0];
+      if (!sale) return alert("No invoice selected.");
+      currentPdfSale = sale;
+      const prefix = db.shop.prefix || "INV-";
+      pdfModalTitle.textContent = `PDF View — ${prefix}${sale.inv}`;
+      pdfFrame.srcdoc = buildPrintableDocument(sale);
+      pdfModal.style.display = "flex";
+    }
+    function closePdfModal() { pdfModal.style.display = "none"; pdfFrame.srcdoc = ""; }
+    function printPdfFrame() {
+      try { pdfFrame.contentWindow.focus(); pdfFrame.contentWindow.print(); }
+      catch { openPrintWindowForInvoice(currentPdfSale); }
+    }
+    function openDriveForCurrentPdf() {
+      if (!currentPdfSale) return;
+      openInGoogleDrive(currentPdfSale);
+    }
+
+    async function downloadBillJPG(s) {
+      const sale = s || lastSale || db.sales[0];
+      if (!sale) return alert("No invoice selected.");
+      const prefix = db.shop.prefix || "INV-";
+      const width = 794, height = 1123;
+      const htmlBlock = `
+        <div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;background:#fff;font-family:Calibri,Arial,sans-serif;">
+          <style>
+            .inv-sheet{width:100%;height:100%;box-sizing:border-box;border-radius:0;box-shadow:none;min-height:100%;}
+            table{width:100%;border-collapse:collapse;font-size:13.5px;}
+            th,td{border-bottom:1px solid #d8c6a8;padding:8px 6px;text-align:left;}
+          </style>
+          ${buildInvoiceHTML(sale)}
+        </div>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%">${htmlBlock}</foreignObject></svg>`;
+      const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      const svgUrl = URL.createObjectURL(svgBlob);
+      try {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = svgUrl; });
+        const canvas = document.createElement("canvas");
+        canvas.width = width * 2;
+        canvas.height = height * 2;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(2, 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        const jpgUrl = canvas.toDataURL("image/jpeg", 0.92);
+        const a = document.createElement("a");
+        a.href = jpgUrl;
+        a.download = `${prefix}${sale.inv}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch {
+        alert("Browser security blocked direct JPG export. Opening Print/PDF fallback instead.");
+        openPrintWindowForInvoice(sale);
+      } finally {
+        URL.revokeObjectURL(svgUrl);
+      }
+    }
+
+    function openPrintWindowForInvoice(s) {
+      if (!s) return;
+      const html = buildPrintableDocument(s);
+      const w = window.open("", "_blank");
+      if (w && w.document) {
+        w.document.write(`${html}<script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script>`);
+        w.document.close();
+        return;
+      }
+      let frame = document.getElementById("printFrame");
+      if (!frame) {
+        frame = document.createElement("iframe");
+        frame.id = "printFrame";
+        frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+        document.body.appendChild(frame);
+      }
+      frame.srcdoc = html;
+      frame.onload = () => {
+        try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+        catch { downloadBillHTML(s); }
+      };
+    }
+    function downloadPDF() { openPrintWindowForInvoice(lastSale || db.sales[0]); }
+    function printSelectedPDF() { if (selectedSale) openPrintWindowForInvoice(selectedSale); }
+
+    function completeSale() {
+      if (!cart.length) return alert("Cart is empty.");
+      const invNum = Number(bInvNo.value) || db.invoiceSeq || 1001;
+      if (db.sales.some(s => Number(s.inv) === invNum) && !confirm(`Invoice #${invNum} already exists. Save anyway?`)) return;
+      const calc = renderCart(), mode = bMode.value, status = mode === "COD" ? "Pending" : "Paid";
+      const waybill = (mode === "COD" || mode === "Bank Transfer" || mode === "Debit Card") ? bWaybill.value.trim() : "";
+      const name = bcName.value.trim(), city = bcCity.value.trim(), address = bcAddress.value.trim(), email = bcEmail.value.trim();
+      const phone1 = normP(bcPhone1.value), phone2 = normP(bcPhone2.value);
+      let cust = null;
+      if (name || phone1 || phone2) {
+        cust = db.customers.find(x => (phone1 && (x.phone1 === phone1 || x.phone2 === phone1)) || (name && x.name.toLowerCase() === name.toLowerCase()));
+        if (cust) Object.assign(cust, { name: name || cust.name, city: city || cust.city, address: address || cust.address, phone1: phone1 || cust.phone1, phone2: phone2 || cust.phone2, email: email || cust.email });
+        else { cust = { id: "C" + Date.now(), name: name || "Customer", city, address, phone1, phone2, email, orders: 0, returns: 0, totalSpend: 0, loyalty: false, lastOrder: "" }; db.customers.push(cust); }
+      }
+      const nowStr = new Date().toLocaleString("en-GB");
+      cart.forEach(item => { const p = db.products.find(x => x.sku === item.sku); if (p) { p.stock = Math.max(0, p.stock - item.qty); p.sold = (p.sold || 0) + item.qty; } });
+      if (cust) { cust.orders = (cust.orders || 0) + 1; cust.totalSpend = (cust.totalSpend || 0) + calc.net; cust.lastOrder = nowStr; }
+      db.invoiceSeq = Math.max(db.invoiceSeq || 1001, invNum + 1);
+      const isAdv = mode === "Advance / Partial";
+      const advPaid = isAdv ? Math.min(calc.net, Math.max(0, +bAdvance.value || 0)) : (status === "Paid" ? calc.net : 0);
+      const balDue = Math.max(0, calc.net - advPaid);
+      const sale = { inv: invNum, dateIso: todayISO(), date: nowStr, staff: activeStaff, customerId: cust?.id || "", customerName: cust?.name || "Walk-in", city: cust?.city || city, address: cust?.address || address, phone1: cust?.phone1 || phone1, phone2: cust?.phone2 || phone2, email: cust?.email || email, mode, status, advancePaid: advPaid, balanceDue: balDue, waybill, remark: "", sentToCourier: false, settled: false, deliveryStatus: "Pending", items: [...cart], ...calc };
+      lastSale = selectedSale = sale; db.sales.unshift(sale); saveDB(); clearCart(); clearCustomer(); renderAll(); syncInvNumberInputs(true);
+      renderA4("a4Preview", sale); renderA4("a4Selected", sale);
+      if (db.settings.autoPrint) openPrintWindowForInvoice(sale);
+    }
+
+    function addCustomInvItem() {
+      const name = ciItemName.value.trim(), qty = Math.max(1, +ciQty.value || 1), price = Math.max(0, +ciPrice.value || 0), disc = Math.max(0, +ciDisc.value || 0);
+      if (!name) return alert("Enter item name.");
+      ciItems.push({ sku: "CUSTOM", name, sizes: ciSizes.value.trim() || "-", qty, cost: 0, price, disc });
+      ciItemName.value = ciSizes.value = ""; ciQty.value = 1; ciPrice.value = ""; ciDisc.value = 0; renderCustomInvItems();
+    }
+    function removeCustomInvItem(i) { ciItems.splice(i, 1); renderCustomInvItems(); }
+    function renderCustomInvItems() { ciItemsBody.innerHTML = ciItems.map((it, i) => `<tr><td>${it.name}</td><td>${it.sizes}</td><td>${it.qty}</td><td>${fmt(it.price)}</td><td>${fmt(it.disc)}</td><td>${fmt(Math.max(0, it.price * it.qty - it.disc))}</td><td><button class="danger" onclick="removeCustomInvItem(${i})">x</button></td></tr>`).join(""); }
+    function resetCustomInvoiceForm() { ciItems = []; customInvNo = null; ciName.value = ciCity.value = ciAddr.value = ciPhone1.value = ciPhone2.value = ciEmail.value = ciWaybill.value = ""; ciCourier.value = 0; ciStatus.value = "Paid"; ciMode.value = "Cash"; ciInvNo.value = db.invoiceSeq || 1001; renderCustomInvItems(); }
+    function saveCustomInvoice() {
+      if (!ciItems.length) return alert("Add at least one invoice item.");
+      const invNum = Number(ciInvNo.value) || db.invoiceSeq || 1001;
+      const name = ciName.value.trim() || "Customer", city = ciCity.value.trim(), address = ciAddr.value.trim(), phone1 = normP(ciPhone1.value), phone2 = normP(ciPhone2.value), email = ciEmail.value.trim();
+      const mode = ciMode.value, waybill = ciWaybill.value.trim(), courier = Math.max(0, +ciCourier.value || 0), status = ciStatus.value;
+      let gross = 0, discSum = 0;
+      ciItems.forEach(it => { gross += it.price * it.qty; discSum += it.disc; });
+      const itemsNet = Math.max(0, gross - discSum), tax = Math.round((itemsNet * (Number(db.settings.taxPct) || 0)) / 100), net = itemsNet + tax + courier;
+      db.invoiceSeq = Math.max(db.invoiceSeq || 1001, invNum + 1);
+      const sale = { inv: invNum, dateIso: todayISO(), date: new Date().toLocaleString("en-GB"), customerId: "", customerName: name, city, address, phone1, phone2, email, mode, status, waybill, sentToCourier: false, deliveryStatus: "Pending", items: [...ciItems], gross, discSum, itemsNet, tax, courier, net, costSum: 0, profit: itemsNet, margin: "100.0" };
+      db.sales.unshift(sale); selectedSale = lastSale = sale; saveDB(); resetCustomInvoiceForm(); renderAll(); renderA4("a4Selected", sale); renderA4("a4Preview", sale); alert(`Invoice ${db.shop.prefix || "INV-"}${invNum} created.`);
+    }
+
+    function copyInvoiceText(saleObj) {
+      const s = saleObj || lastSale || db.sales[0]; if (!s) return;
+      const lines = [`${db.shop.name} (${db.shop.phone}) - ${db.shop.prefix || "INV-"}${s.inv}`, `Customer: ${s.customerName}`, s.waybill ? `WayBill: ${s.waybill}` : null, `Mode: ${s.mode} (${s.status})`, ...s.items.map(i => `${i.name} [${i.sizes}] x${i.qty} = ${fmt(i.price * i.qty - i.disc)}`), `Net Total: ${fmt(s.net)}`, db.shop.footerNote || seed.shop.footerNote].filter(Boolean).join("\n");
+      navigator.clipboard?.writeText(lines); alert("Invoice text copied.");
+    }
+
+    async function shareInvoice(channel, saleObj) {
+      const s = saleObj || lastSale || db.sales[0];
+      if (!s) return alert("No invoice available to share.");
+      const text = [
+        `${db.shop.name} (${db.shop.phone}) — ${db.shop.prefix || "INV-"}${s.inv}`,
+        `Customer: ${s.customerName}`,
+        s.waybill ? `WayBill: ${s.waybill}` : null,
+        `Mode: ${s.mode} (${s.status})`,
+        ...s.items.map(i => `${i.name} [${i.sizes}] x${i.qty} = ${fmt(i.price * i.qty - i.disc)}`),
+        `Net Total: ${fmt(s.net)}`,
+        db.shop.footerNote || seed.shop.footerNote
+      ].filter(Boolean).join("\n");
+      const ph = normP(s.phone1 || s.phone2);
+      const intl = ph.startsWith("94") ? ph : (ph.startsWith("0") ? "94" + ph.slice(1) : ph);
+      if (channel === "mail") {
+        window.location.href = `mailto:${encodeURIComponent(s.email || "")}?subject=${encodeURIComponent(`${db.shop.name} Invoice ${db.shop.prefix || "INV-"}${s.inv}`)}&body=${encodeURIComponent(text)}`;
+        return;
+      }
+      if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        try { await navigator.share({ title: `${db.shop.name} Invoice ${db.shop.prefix || "INV-"}${s.inv}`, text }); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      const waUrl = intl ? `https://api.whatsapp.com/send?phone=${intl}&text=${encodeURIComponent(text)}` : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+      window.location.href = waUrl;
+    }
+
+    function renderCourierTab() {
+      const prefix = db.shop.prefix || "INV-";
+      const unsettledArr = db.sales.filter(s => !s.settled);
+      const settledArr = db.sales.filter(s => !!s.settled);
+      if (csUnsettledCount) csUnsettledCount.textContent = unsettledArr.length;
+      if (csUnsettledAmt) csUnsettledAmt.textContent = fmt(unsettledArr.reduce((a, s) => a + (Number(s.net) || 0), 0));
+      if (csSettledCount) csSettledCount.textContent = settledArr.length;
+      if (csSettledAmt) csSettledAmt.textContent = fmt(settledArr.reduce((a, s) => a + (Number(s.net) || 0), 0));
+
+      const filterDate = courierDateFilter?.value || "";
+      const filterStatus = courierStatusFilter?.value || "";
+      const filterSettle = courierSettleFilter?.value || "";
+      const q = (courierSearch?.value || "").trim().toLowerCase();
+      const qDigits = normP(q);
+
+      let list = db.sales;
+      if (filterDate) list = list.filter(s => (s.dateIso || "") === filterDate);
+      if (filterStatus) list = list.filter(s => (s.deliveryStatus || "Pending") === filterStatus);
+      if (filterSettle === "settled") list = list.filter(s => !!s.settled);
+      if (filterSettle === "unsettled") list = list.filter(s => !s.settled);
+      if (q) {
+        list = list.filter(s => {
+          const name = (s.customerName || "").toLowerCase();
+          const wb = (s.waybill || "").toLowerCase();
+          const rmk = (s.remark || "").toLowerCase();
+          const invStr = `${prefix}${s.inv}`.toLowerCase();
+          const invNum = String(s.inv);
+          const p1 = normP(s.phone1);
+          const p2 = normP(s.phone2);
+          return name.includes(q) || wb.includes(q) || rmk.includes(q) || invStr.includes(q) || invNum.includes(q) || (qDigits && (p1.includes(qDigits) || p2.includes(qDigits)));
+        });
+      }
+
+      const groups = {};
+      list.forEach(s => { const k = s.dateIso || "Unknown Date"; (groups[k] = groups[k] || []).push(s); });
+      const keys = Object.keys(groups).sort().reverse();
+      dateWiseCourierList.innerHTML = keys.length ? keys.map(dateKey => `<div class="date-group"><div class="date-group-head"><span>Date: ${dateKey}</span><span>${groups[dateKey].length} Orders</span></div><table><thead><tr><th>Inv</th><th>Customer / Address / Remark</th><th>Phones</th><th>WayBill</th><th>Courier</th><th>Sent</th><th>Delivered ✓</th><th>Settled ✓</th><th>Delivery</th><th>Edit</th></tr></thead><tbody>${groups[dateKey].map(s => { const deliv = s.deliveryStatus || "Pending", isDeliv = deliv === "Delivered", label = isDeliv ? "Deliver" : deliv, cls = isDeliv ? "paid" : (deliv === "Returned" ? "returned" : "pending"); return `<tr><td><strong>${prefix}${s.inv}</strong></td><td>${s.customerName}<br/><small>${[s.address, s.city].filter(Boolean).join(", ") || "-"}</small>${s.remark ? `<br/><small style="color:var(--gold-dark);"><strong>Remark:</strong> ${s.remark}</small>` : ""}</td><td>${[s.phone1, s.phone2].filter(Boolean).join(" / ") || "-"}</td><td>${s.waybill || "-"}</td><td>${fmt(s.courier)}</td><td><input type="checkbox" title="Sent to Courier" ${s.sentToCourier ? "checked" : ""} onchange="toggleSentCourier(${s.inv}, this.checked)" /></td><td><input type="checkbox" title="Mark as Delivered" ${isDeliv ? "checked" : ""} onchange="toggleDeliveredCourier(${s.inv}, this.checked)" /></td><td><input type="checkbox" title="Courier Settlement Received" ${s.settled ? "checked" : ""} onchange="toggleSettledCourier(${s.inv}, this.checked)" /></td><td><span class="badge ${cls}">${label}</span></td><td style="white-space:nowrap;"><button class="ghost" onclick="openEditCourierOrder(${s.inv})">Edit</button> <button class="danger" onclick="deleteInvoice(${s.inv})">Del</button></td></tr>`; }).join("")}</tbody></table></div>`).join("") : `<p style="color:var(--muted);">No matching courier orders found.</p>`;
+    }
+    function toggleSentCourier(inv, c) { const s = db.sales.find(x => x.inv === inv); if (!s) return; s.sentToCourier = c; saveDB(); renderCourierTab(); }
+    function toggleSettledCourier(inv, c) { const s = db.sales.find(x => x.inv === inv); if (!s) return; s.settled = c; if (c && s.mode === "COD") s.status = "Paid"; saveDB(); renderCourierTab(); renderAll(); }
+    function toggleDeliveredCourier(inv, checked) {
+      const s = db.sales.find(x => x.inv === inv);
+      if (!s) return;
+      s.deliveryStatus = checked ? "Delivered" : "Pending";
+      if (checked && s.mode === "COD") s.status = "Paid";
+      saveDB();
+      renderCourierTab();
+      renderAll();
+    }
+    function openEditCourierOrder(inv) { const s = db.sales.find(x => x.inv === inv); if (!s) return; editOrderInv = inv; editCourierPanel.classList.remove("hide"); courierEditHint.classList.add("hide"); edInvLabel.textContent = (db.shop.prefix || "INV-") + inv; edCustName.value = s.customerName || ""; edCity.value = s.city || ""; edAddress.value = s.address || ""; edPhone1.value = s.phone1 || ""; edPhone2.value = s.phone2 || ""; edWaybill.value = s.waybill || ""; edCourier.value = s.courier || 0; edRemark.value = s.remark || ""; edSentCourier.checked = !!s.sentToCourier; edSettled.checked = !!s.settled; edDeliveryStatus.value = s.deliveryStatus || "Pending"; edPayStatus.value = s.status || "Paid"; }
+    function saveEditedCourierOrder() { const s = db.sales.find(x => x.inv === editOrderInv); if (!s) return; s.customerName = edCustName.value.trim() || s.customerName; s.city = edCity.value.trim(); s.address = edAddress.value.trim(); s.phone1 = normP(edPhone1.value); s.phone2 = normP(edPhone2.value); s.waybill = edWaybill.value.trim(); const oldC = s.courier || 0; s.courier = Math.max(0, +edCourier.value || 0); s.net = (s.itemsNet ?? (s.net - oldC)) + (s.tax || 0) + s.courier; s.remark = edRemark.value.trim(); s.sentToCourier = edSentCourier.checked; s.settled = edSettled.checked; s.deliveryStatus = edDeliveryStatus.value; s.status = edPayStatus.value; saveDB(); renderCourierTab(); renderAll(); editCourierPanel.classList.add("hide"); courierEditHint.classList.remove("hide"); }
+
+    function onReturnChannelChange() {
+      buildReturnLookupOptions();
+      if (reChannel.value === "Walk in Customer" && !reCust.value && !reSearch.value.trim()) {
+        reInvRef.value = "";
+      }
+    }
+    function onRetTypeChange() { exchangeOutWrap.classList.toggle("hide", reType.value !== "Exchange"); }
+    function buildReturnLookupOptions() {
+      const prefix = db.shop.prefix || "INV-";
+      const opts = [];
+      const chFilter = reChannel?.value || "";
+      db.sales.forEach(s => {
+        const modeLabel = s.mode === "Shop Walk" || s.mode === "Cash" ? "Walk in Customer" : (s.mode || "Walk in Customer");
+        if (chFilter && chFilter === "COD" && s.mode !== "COD") return;
+        if (chFilter && chFilter === "Bank Transfer" && s.mode !== "Bank Transfer") return;
+        const invLabel = `${prefix}${s.inv}`;
+        const phones = [s.phone1, s.phone2].filter(Boolean).join(" / ");
+        const wb = s.waybill ? ` | WB: ${s.waybill}` : "";
+        opts.push(`${s.customerName || "Customer"} | ${modeLabel} | ${invLabel}${wb}${phones ? " | " + phones : ""}`);
+      });
+      db.customers.forEach(c => {
+        const phones = [c.phone1, c.phone2].filter(Boolean).join(" / ");
+        const label = `${c.name}${phones ? " | " + phones : ""}`;
+        if (!opts.includes(label)) opts.push(label);
+      });
+      reLookupList.innerHTML = opts.map(v => `<option value="${v.replace(/"/g, "&quot;")}"></option>`).join("");
+    }
+    function applyMatchedSaleToReturn(s) {
+      if (!s) return;
+      reInvRef.value = String(s.inv || "");
+      if (s.mode === "COD") reChannel.value = "COD";
+      else if (s.mode === "Bank Transfer") reChannel.value = "Bank Transfer";
+      else reChannel.value = "Walk in Customer";
+      if (s.customerId && db.customers.some(c => c.id === s.customerId)) {
+        reCust.value = s.customerId;
+      } else {
+        const p1 = normP(s.phone1), p2 = normP(s.phone2);
+        const matchCust = db.customers.find(c =>
+          (p1 && (c.phone1 === p1 || c.phone2 === p1)) ||
+          (p2 && (c.phone1 === p2 || c.phone2 === p2)) ||
+          (s.customerName && c.name.toLowerCase() === s.customerName.toLowerCase())
+        );
+        reCust.value = matchCust ? matchCust.id : "";
+      }
+    }
+    function onReturnLookupInput() {
+      const raw = (reSearch.value || "").trim();
+      if (!raw) return;
+      const q = raw.toLowerCase();
+      const qDig = normP(raw);
+      const prefix = (db.shop.prefix || "INV-").toLowerCase();
+
+      const saleMatch = db.sales.find(s => {
+        const invStr = `${prefix}${s.inv}`.toLowerCase();
+        const combo = `${(s.customerName || "").toLowerCase()} | ${invStr}${s.waybill ? " | wb: " + s.waybill.toLowerCase() : ""}`;
+        return raw.toLowerCase().startsWith(combo) ||
+          (s.waybill && s.waybill.toLowerCase() === q) ||
+          invStr === q ||
+          String(s.inv) === q ||
+          (qDig && (normP(s.phone1) === qDig || normP(s.phone2) === qDig)) ||
+          (s.customerName && s.customerName.toLowerCase() === q);
+      }) || db.sales.find(s => {
+        const invStr = `${prefix}${s.inv}`.toLowerCase();
+        return (s.waybill && s.waybill.toLowerCase().includes(q)) ||
+          invStr.includes(q) ||
+          (qDig && (normP(s.phone1).includes(qDig) || normP(s.phone2).includes(qDig))) ||
+          (s.customerName && s.customerName.toLowerCase().includes(q));
+      });
+
+      if (saleMatch) {
+        applyMatchedSaleToReturn(saleMatch);
+        return;
+      }
+
+      const custMatch = db.customers.find(c =>
+        c.name.toLowerCase().includes(q) ||
+        (qDig && ((c.phone1 && c.phone1.includes(qDig)) || (c.phone2 && c.phone2.includes(qDig))))
+      );
+      if (custMatch) {
+        reCust.value = custMatch.id;
+        const latestSale = db.sales.find(s => s.customerId === custMatch.id || (custMatch.phone1 && (normP(s.phone1) === custMatch.phone1 || normP(s.phone2) === custMatch.phone1)));
+        if (latestSale) reInvRef.value = String(latestSale.inv);
+      }
+    }
+    function onReturnCustSelect() {
+      const custId = reCust.value;
+      if (!custId) return;
+      const c = db.customers.find(x => x.id === custId);
+      if (!c) return;
+      const latestSale = db.sales.find(s => s.customerId === c.id || (c.phone1 && (normP(s.phone1) === c.phone1 || normP(s.phone2) === c.phone1)));
+      if (latestSale && !reInvRef.value) reInvRef.value = String(latestSale.inv);
+    }
+    function processReturnExchange() { const type = reType.value, outP = db.products.find(p => p.sku === reOutProd.value), outQty = Math.max(1, +reOutQty.value || 1); if (!outP) return; let inP = null, inQty = 0; if (type === "Exchange") { inP = db.products.find(p => p.sku === reInProd.value); inQty = Math.max(1, +reInQty.value || 1); if (!inP || inP.stock < inQty) return alert("Replacement stock insufficient."); } outP.stock += outQty; outP.returned = (outP.returned || 0) + outQty; if (type === "Exchange" && inP) { inP.stock = Math.max(0, inP.stock - inQty); inP.sold = (inP.sold || 0) + inQty; } const cust = db.customers.find(c => c.id === reCust.value); if (cust) cust.returns = (cust.returns || 0) + outQty; const typedName = (reSearch.value || "").split("|")[0].trim(); const resolvedName = cust?.name || typedName || "Walk-in"; const channel = reChannel?.value || "Walk in Customer"; db.returns.unshift({ id: "RE" + Date.now(), date: new Date().toLocaleString("en-GB"), type, channel, customerId: cust?.id || "", customerName: resolvedName, invRef: reInvRef.value.trim(), outSku: outP.sku, outQty, inSku: inP?.sku || "", inQty, note: reReason.value.trim(), active: true }); reInvRef.value = reReason.value = ""; saveDB(); renderAll(); }
+    function undoReturn(id) { const r = db.returns.find(x => x.id === id); if (!r || !r.active) return; const outP = db.products.find(p => p.sku === r.outSku); if (outP) { outP.stock = Math.max(0, outP.stock - r.outQty); outP.returned = Math.max(0, (outP.returned || 0) - r.outQty); } if (r.type === "Exchange" && r.inSku) { const inP = db.products.find(p => p.sku === r.inSku); if (inP) { inP.stock += r.inQty; inP.sold = Math.max(0, (inP.sold || 0) - r.inQty); } } const cust = db.customers.find(c => c.id === r.customerId); if (cust) cust.returns = Math.max(0, (cust.returns || 0) - r.outQty); r.active = false; saveDB(); renderAll(); }
+
+    function saveExpense() {
+      const amount = Math.max(0, +exAmount.value || 0);
+      if (!amount) return alert("Enter expense amount.");
+      db.expenses.unshift({ id: "EX" + Date.now(), dateIso: exDate.value || todayISO(), category: exCat.value, desc: exDesc.value.trim() || "-", amount });
+      exDesc.value = exAmount.value = "";
+      saveDB(); renderAll();
+    }
+    function deleteExpense(id) { db.expenses = db.expenses.filter(e => e.id !== id); saveDB(); renderAll(); }
+    function getSalesRollups() {
+      const today = todayISO();
+      const monthPrefix = today.slice(0, 7);
+      const nowMs = Date.now();
+      const day14Ms = 14 * 24 * 60 * 60 * 1000;
+      const dailySale = db.sales.filter(s => (s.dateIso || "") === today).reduce((a, s) => a + (Number(s.net) || 0), 0);
+      const biWeekSale = db.sales.filter(s => {
+        if (!s.dateIso) return false;
+        const t = new Date(s.dateIso + "T00:00:00").getTime();
+        return !isNaN(t) && (nowMs - t) <= day14Ms;
+      }).reduce((a, s) => a + (Number(s.net) || 0), 0);
+      const monthlySale = db.sales.filter(s => (s.dateIso || "").startsWith(monthPrefix)).reduce((a, s) => a + (Number(s.net) || 0), 0);
+      return { dailySale, biWeekSale, monthlySale };
+    }
+
+    function renderExpenses() {
+      if (!exDate.value) exDate.value = todayISO();
+      const { dailySale, biWeekSale, monthlySale } = getSalesRollups();
+      const rev = db.sales.reduce((a, s) => a + (Number(s.net) || 0), 0);
+      const grossP = db.sales.reduce((a, s) => a + (Number(s.profit) || 0), 0);
+      const exp = db.expenses.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+      if (plDailySale) plDailySale.textContent = fmt(dailySale);
+      if (plBiWeekSale) plBiWeekSale.textContent = fmt(biWeekSale);
+      if (plMonthlySale) plMonthlySale.textContent = fmt(monthlySale);
+      if (plAutoNetProfit) plAutoNetProfit.textContent = fmt(rev - exp);
+      plRevenue.textContent = fmt(rev);
+      plGrossProfit.textContent = fmt(grossP);
+      plExpenses.textContent = fmt(exp);
+      plNetProfit.textContent = fmt(grossP - exp);
+      expenseBody.innerHTML = db.expenses.length ? db.expenses.map(e => `<tr><td>${e.dateIso}</td><td>${e.category}</td><td>${e.desc}</td><td><strong>${fmt(e.amount)}</strong></td><td><button class="danger" onclick="deleteExpense('${e.id}')">Del</button></td></tr>`).join("") : `<tr><td colspan="5">No expenses recorded yet.</td></tr>`;
+    }
+
+    function xmlEsc(v) {
+      return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function buildExcelWorkbookXML(sheets) {
+      const wsXml = sheets.map(sh => {
+        const rowsXml = sh.rows.map(r => `<Row>${r.map(cell => {
+          const isNum = typeof cell === "number" && !isNaN(cell);
+          const typeAttr = isNum ? "Number" : "String";
+          return `<Cell><Data ss:Type="${typeAttr}">${xmlEsc(cell)}</Data></Cell>`;
+        }).join("")}</Row>`).join("");
+        return `<Worksheet ss:Name="${xmlEsc(sh.name.slice(0, 31))}"><Table>${rowsXml}</Table></Worksheet>`;
+      }).join("");
+      return `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+${wsXml}
+</Workbook>`;
+    }
+    function downloadXMLFile(filename, xml) {
+      const blob = new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function exportMonthlyCashbookExcel() {
+      const prefix = db.shop.prefix || "INV-";
+      const cashRows = [["Tx Date","Description","Ref / Order No.","Category","Payment Method","Income","Expense","Profit","Note / Status"]];
+      db.sales.forEach(s => cashRows.push([s.dateIso || "", s.customerName || "", prefix + s.inv, "Online Sales", s.mode || "", Number(s.net) || 0, 0, Number(s.profit) || 0, s.status || "Paid"]));
+      db.expenses.forEach(e => cashRows.push([e.dateIso || "", e.desc || "", e.id || "", e.category || "Expense", "Cash", 0, Number(e.amount) || 0, -(Number(e.amount) || 0), "Expense"]));
+
+      const onlineRows = [["Tx Date","Order ID","Customer / Phone","Item / Description","Qty","Unit Price","Delivery Fee","Order Total","Payment Method","Status"]];
+      db.sales.forEach(s => {
+        const qty = (s.items || []).reduce((a, i) => a + (Number(i.qty) || 0), 0);
+        const desc = (s.items || []).map(i => i.name).join(", ");
+        const unit = qty ? Math.round((Number(s.gross) || 0) / qty) : 0;
+        onlineRows.push([s.dateIso || "", prefix + s.inv, `${s.customerName || ""} ${s.phone1 || ""}`.trim(), desc, qty, unit, Number(s.courier) || 0, Number(s.net) || 0, s.mode || "", s.status || "Pending"]);
+      });
+
+      const { dailySale, biWeekSale, monthlySale } = getSalesRollups();
+      const totalExp = db.expenses.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+      const totalRev = db.sales.reduce((a, s) => a + (Number(s.net) || 0), 0);
+      const sumRows = [
+        ["Metric","Amount (LKR)"],
+        ["Daily Sale (Today)", dailySale],
+        ["Bi-Weekly Sale (14d)", biWeekSale],
+        ["Monthly Sale (Month)", monthlySale],
+        ["Total Sales Revenue", totalRev],
+        ["Total Expenses", totalExp],
+        ["Net Profit (Revenue - Expenses)", totalRev - totalExp]
+      ];
+      const xml = buildExcelWorkbookXML([
+        { name: "Cashbook", rows: cashRows },
+        { name: "Online Sales", rows: onlineRows },
+        { name: "Summary", rows: sumRows }
+      ]);
+      downloadXMLFile(`ORA-Monthly-Cashbook-${todayISO()}.xls`, xml);
+    }
+    function exportBiWeeklySettlementExcel() {
+      const prefix = db.shop.prefix || "INV-";
+      const rows = [["Tx Date","Payout Cycle","Order / Bill No.","Channel","Item / Description","Qty","Unit Price","Payment Method","Gross Sale","Courier Fee","Discount","Net Payout","Settled"]];
+      let c1Orders = 0, c1Gross = 0, c1Courier = 0, c1Disc = 0, c1Net = 0;
+      let c2Orders = 0, c2Gross = 0, c2Courier = 0, c2Disc = 0, c2Net = 0;
+      db.sales.forEach(s => {
+        const day = parseInt((s.dateIso || "01").split("-")[2] || "1", 10);
+        const cycle = day <= 15 ? "Cycle 1 (01–15)" : "Cycle 2 (16–31)";
+        const qty = (s.items || []).reduce((a, i) => a + (Number(i.qty) || 0), 0);
+        const desc = (s.items || []).map(i => i.name).join(", ");
+        const unit = qty ? Math.round((Number(s.gross) || 0) / qty) : 0;
+        const gross = Number(s.gross) || 0, courier = Number(s.courier) || 0, disc = Number(s.discSum) || 0, net = Number(s.net) || 0;
+        rows.push([s.dateIso || "", cycle, prefix + s.inv, s.mode || "", desc, qty, unit, s.mode || "", gross, courier, disc, net, s.settled ? "Settled" : "Pending"]);
+        if (day <= 15) { c1Orders += qty; c1Gross += gross; c1Courier += courier; c1Disc += disc; c1Net += net; }
+        else { c2Orders += qty; c2Gross += gross; c2Courier += courier; c2Disc += disc; c2Net += net; }
+      });
+      const sumRows = [
+        ["Payout Cycle","Orders","Gross Sale","Courier Fee","Discount","Net Payout"],
+        ["Cycle 1 (01–15)", c1Orders, c1Gross, c1Courier, c1Disc, c1Net],
+        ["Cycle 2 (16–31)", c2Orders, c2Gross, c2Courier, c2Disc, c2Net],
+        ["Total", c1Orders + c2Orders, c1Gross + c2Gross, c1Courier + c2Courier, c1Disc + c2Disc, c1Net + c2Net]
+      ];
+      const xml = buildExcelWorkbookXML([
+        { name: "Bi-Weekly Sales", rows },
+        { name: "Settlement Summary", rows: sumRows }
+      ]);
+      downloadXMLFile(`ORA-BiWeekly-Settlement-${todayISO()}.xls`, xml);
+    }
+    function exportCombinedFinanceExcel() {
+      exportMonthlyCashbookExcel();
+      setTimeout(() => exportBiWeeklySettlementExcel(), 300);
+    }
+
+    function renderReports() {
+      const from = repFrom?.value || "", to = repTo?.value || "";
+      const list = db.sales.filter(s => {
+        const d = s.dateIso || "";
+        if (from && d < from) return false;
+        if (to && d > to) return false;
+        return true;
+      });
+      repOrders.textContent = list.length;
+      repSales.textContent = fmt(list.reduce((a, s) => a + (Number(s.net) || 0), 0));
+      repCourier.textContent = fmt(list.reduce((a, s) => a + (Number(s.courier) || 0), 0));
+      repProfit.textContent = fmt(list.reduce((a, s) => a + (Number(s.profit) || 0), 0));
+    }
+
+    function exportCSV(type) {
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      let rows = [], filename = `ORA-${type}-${todayISO()}.csv`;
+      if (type === "sales") {
+        rows.push(["Invoice","Date","Customer","City","Address","Phone1","Phone2","Mode","Status","WayBill","Courier","Sent","Delivery","Gross","Discount","Net","Profit"]);
+        const prefix = db.shop.prefix || "INV-";
+        db.sales.forEach(s => rows.push([prefix + s.inv, s.dateIso, s.customerName, s.city, s.address, s.phone1, s.phone2, s.mode, s.status, s.waybill, s.courier, s.sentToCourier ? "Yes" : "No", s.deliveryStatus || "Pending", s.gross, s.discSum, s.net, s.profit]));
+      } else if (type === "expenses") {
+        rows.push(["Date","Category","Description","Amount"]);
+        db.expenses.forEach(e => rows.push([e.dateIso, e.category, e.desc, e.amount]));
+      } else if (type === "stock") {
+        rows.push(["SKU","Name","Sizes","Cost","Price","Sold","Returned","Remaining"]);
+        db.products.forEach(p => rows.push([p.sku, p.name, p.sizes, p.cost, p.price, p.sold || 0, p.returned || 0, p.stock]));
+      } else if (type === "customers") {
+        rows.push(["Name","City","Address","Phone1","Phone2","Email","LoyaltyCard","Orders","Returns","TotalSpend","Loyalty"]);
+        db.customers.forEach(c => rows.push([c.name, c.city, c.address, c.phone1, c.phone2, c.email, c.loyaltyCard || "", c.orders || 0, c.returns || 0, c.totalSpend || 0, c.loyalty ? "Yes" : "No"]));
+      }
+      const csv = "\uFEFF" + rows.map(r => r.map(esc).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    async function syncCloud(dir, silent = false) {
+      const url = (db.settings.syncUrl || "").trim();
+      if (!url) { syncStatus.textContent = "Offline Local"; if (!silent && dir === "push") alert("Set Cloud Endpoint URL in Settings first."); return; }
+      try {
+        syncStatus.textContent = "Syncing...";
+        if (dir === "push") {
+          await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room: db.settings.syncKey, updatedAt: db.updatedAt || Date.now(), db }) });
+          syncStatus.textContent = "Live Synced ✓";
+        } else {
+          const res = await fetch(url, { cache: "no-store" }), data = await res.json(), remote = data?.db || data;
+          if (remote?.products && (remote.updatedAt || 0) > (db.updatedAt || 0)) {
+            db = { ...db, ...remote };
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            renderAll(); syncInvNumberInputs(true);
+            syncStatus.textContent = "Live Pulled ✓";
+          } else syncStatus.textContent = "Live Ready ✓";
+        }
+      } catch { syncStatus.textContent = "Sync Error"; }
+    }
+    setInterval(() => { if (db.settings.autoSync && db.settings.syncUrl) syncCloud("pull", true); }, 5000);
+    window.addEventListener("storage", e => { if (e.key === DB_KEY && e.newValue) { db = JSON.parse(e.newValue); renderAll(); } });
+    bus?.addEventListener("message", () => { const raw = localStorage.getItem(DB_KEY); if (raw) { db = JSON.parse(raw); renderAll(); } });
+
+    function saveCoreSettings() { db.shop.name = cfgShopName.value.trim() || "ORA Clothing"; db.shop.phone = cfgPhone.value.trim() || "0704192260"; db.shop.address = cfgAddress.value.trim() || "Mirigama, Sri Lanka"; db.shop.logo = cfgLogo.value.trim() || "NEW PROFILE.jpg"; db.shop.prefix = cfgPrefix.value.trim() || "INV-"; const nextInv = Math.max(1, parseInt(cfgNextInv.value, 10) || db.invoiceSeq || 1001); db.invoiceSeq = nextInv; db.shop.footerNote = cfgInvNote.value.trim() || seed.shop.footerNote; db.settings.currency = cfgCurrency.value.trim() || "LKR"; db.settings.taxPct = Math.max(0, +cfgTax.value || 0); db.settings.lowStock = Math.max(0, +cfgLowStock.value || 0); db.settings.defaultCourier = Math.max(0, +cfgCourier.value || 0); db.settings.loyaltyOrders = Math.max(1, +cfgLoyaltyOrders.value || 2); db.settings.defaultMode = cfgDefaultMode.value; db.settings.showProfitOnBilling = cfgShowProfit.checked; db.settings.autoPrint = cfgAutoPrint.checked; db.settings.autoSync = cfgAutoSync.checked; saveDB(); applyBranding(); renderAll(); syncInvNumberInputs(true); alert("Settings saved."); }
+    function saveSyncConfig() { db.settings.syncUrl = cfgSyncUrl.value.trim(); db.settings.syncKey = cfgSyncKey.value.trim() || "ora-mirigama"; saveDB(); alert("Cloud config saved."); }
+    function saveCustomKV() { const k = kvKey.value.trim(); if (!k) return; db.settings.custom[k] = kvVal.value; kvKey.value = kvVal.value = ""; saveDB(); renderAll(); }
+    function deleteCustomKV(k) { delete db.settings.custom[k]; saveDB(); renderAll(); }
+    function applyRawConfig() { try { db = { ...db, ...JSON.parse(rawConfigArea.value) }; saveDB(); applyBranding(); renderAll(); alert("Config applied."); } catch { alert("Invalid JSON."); } }
+    function resetDemoStock() { if (!confirm("Reset sample products?")) return; db.products = JSON.parse(JSON.stringify(seed.products)); saveDB(); renderAll(); }
+
+    function saveProduct() { const sku = sSku.value.trim(), name = sName.value.trim(); if (!sku || !name) return; const prev = db.products.find(p => p.sku === (editSku || sku)), rec = { sku, name, sizes: sSize.value.trim() || "M, L", cost: +sCost.value || 0, price: +sPrice.value || 0, stock: +sStock.value || 0, sold: prev?.sold || 0, returned: prev?.returned || 0 }; const idx = db.products.findIndex(p => p.sku === (editSku || sku)); if (idx >= 0) db.products[idx] = rec; else db.products.push(rec); editSku = null; saveDB(); resetProduct(); renderAll(); }
+    function editProduct(sku) { const p = db.products.find(x => x.sku === sku); if (!p) return; editSku = sku; sSku.value = p.sku; sName.value = p.name; sSize.value = p.sizes; sCost.value = p.cost; sPrice.value = p.price; sStock.value = p.stock; switchTab("stock"); }
+    function deleteProduct(sku) { db.products = db.products.filter(p => p.sku !== sku); saveDB(); renderAll(); }
+    function resetProduct() { editSku = null; sSku.value = sName.value = sSize.value = sCost.value = sPrice.value = sStock.value = ""; }
+
+    function saveDiscount() { const name = dName.value.trim(); if (!name) return; const rec = { id: editDiscId || ("D" + Date.now()), name, type: dType.value, value: +dVal.value || 0 }; const idx = db.discounts.findIndex(d => d.id === rec.id); if (idx >= 0) db.discounts[idx] = rec; else db.discounts.push(rec); editDiscId = null; saveDB(); dName.value = dVal.value = ""; renderAll(); }
+    function editDiscount(id) { const d = db.discounts.find(x => x.id === id); if (!d) return; editDiscId = id; dName.value = d.name; dType.value = d.type; dVal.value = d.value; }
+    function deleteDiscount(id) { db.discounts = db.discounts.filter(d => d.id !== id); saveDB(); renderAll(); }
+
+    function saveCustomer() { const name = cName.value.trim(); if (!name) return; const prev = editCustId ? db.customers.find(x => x.id === editCustId) : null; const cardNo = cCardNo.value.trim() || prev?.loyaltyCard || (cLoyal.checked ? ("ORA-LC-" + String((db.customers.length + 1)).padStart(4, "0")) : ""); const rec = { id: editCustId || ("C" + Date.now()), name, city: cCity.value.trim(), address: cAddr.value.trim(), phone1: normP(cP1.value), phone2: normP(cP2.value), email: cEmail.value.trim(), loyaltyCard: cardNo, loyalty: cLoyal.checked || !!cardNo, orders: prev?.orders || 0, returns: prev?.returns || 0, totalSpend: prev?.totalSpend || 0, lastOrder: prev?.lastOrder || "" }; const idx = db.customers.findIndex(c => c.id === rec.id); if (idx >= 0) db.customers[idx] = rec; else db.customers.push(rec); editCustId = null; saveDB(); cName.value = cCity.value = cAddr.value = cP1.value = cP2.value = cEmail.value = cCardNo.value = ""; cLoyal.checked = false; renderAll(); }
+    function editCustomer(id) { const c = db.customers.find(x => x.id === id); if (!c) return; editCustId = id; cName.value = c.name; cCity.value = c.city || ""; cAddr.value = c.address || ""; cP1.value = c.phone1 || ""; cP2.value = c.phone2 || ""; cEmail.value = c.email || ""; cCardNo.value = c.loyaltyCard || ""; cLoyal.checked = !!c.loyalty; switchCustSub("all"); switchTab("customers"); }
+    function toggleLoyalty(id) { const c = db.customers.find(x => x.id === id); if (!c) return; c.loyalty = !c.loyalty; saveDB(); renderAll(); }
+    function deleteCustomer(id) { db.customers = db.customers.filter(c => c.id !== id); saveDB(); renderAll(); }
+
+    function calcMargin() { const cost = +mCost.value || 0, price = +mPrice.value || 0, disc = +mDisc.value || 0, net = Math.max(0, price - disc), profit = net - cost; mOut.textContent = `Profit: ${fmt(profit)} | Margin: ${net ? ((profit / net) * 100).toFixed(1) : "0.0"}%`; }
+    function resetMargin() { mCost.value = mPrice.value = ""; mDisc.value = 0; calcMargin(); }
+
+    function viewInvoice(inv) { const s = db.sales.find(x => x.inv === inv); if (!s) return; selectedSale = s; renderA4("a4Selected", s); switchTab("invoice"); }
+    function toggleStatus(inv) { const s = db.sales.find(x => x.inv === inv); if (!s) return; s.status = s.status === "Paid" ? "Pending" : "Paid"; saveDB(); renderAll(); }
+    function deleteInvoice(inv) {
+      const prefix = db.shop.prefix || "INV-";
+      const s = db.sales.find(x => Number(x.inv) === Number(inv));
+      if (!s) return;
+      if (!confirm(`Invoice ${prefix}${inv} (${s.customerName || "Customer"}) delete කරන්නද?`)) return;
+      db.sales = db.sales.filter(x => Number(x.inv) !== Number(inv));
+      if (lastSale && Number(lastSale.inv) === Number(inv)) lastSale = db.sales[0] || null;
+      if (selectedSale && Number(selectedSale.inv) === Number(inv)) selectedSale = db.sales[0] || null;
+      if (editOrderInv && Number(editOrderInv) === Number(inv)) {
+        editOrderInv = null;
+        if (typeof editCourierPanel !== "undefined") editCourierPanel.classList.add("hide");
+        if (typeof courierEditHint !== "undefined") courierEditHint.classList.remove("hide");
+      }
+      saveDB();
+      renderAll();
+    }
+
+    function exportBackup() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" })); a.download = `ORA-POS-v6.0-${todayISO()}.json`; a.click(); }
+    function restoreBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { db = JSON.parse(r.result); if (!db.returns) db.returns = []; if (!db.expenses) db.expenses = []; saveDB(); applyBranding(); renderAll(); syncInvNumberInputs(true); }; r.readAsText(f); }
+
+
+    function resetTab(tabName) {
+      switch (tabName) {
+        case "home":
+          renderAll();
+          break;
+        case "billing":
+          clearCart();
+          clearCustomer();
+          resetBillingInvNo();
+          bQty.value = 1;
+          setAllSizes(false);
+          bMode.value = db.settings.defaultMode || "Cash";
+          onModeChange();
+          break;
+        case "stock":
+          resetProduct();
+          renderAll();
+          break;
+        case "discounts":
+          editDiscId = null;
+          dName.value = dVal.value = "";
+          dType.value = "percent";
+          renderAll();
+          break;
+        case "margin":
+          resetMargin();
+          break;
+        case "expenses":
+          exDate.value = todayISO();
+          exCat.value = "Courier Charges";
+          exDesc.value = exAmount.value = "";
+          renderExpenses();
+          break;
+        case "customers":
+          editCustId = null;
+          cName.value = cCity.value = cAddr.value = cP1.value = cP2.value = cEmail.value = cCardNo.value = "";
+          cLoyal.checked = false;
+          switchCustSub("all");
+          renderAll();
+          break;
+        case "invoice":
+          resetCustomInvoiceForm();
+          invSearch.value = "";
+          selectedSale = db.sales[0] || null;
+          renderAll();
+          break;
+        case "courier":
+          courierSearch.value = "";
+          courierDateFilter.value = "";
+          courierStatusFilter.value = "";
+          editOrderInv = null;
+          editCourierPanel.classList.add("hide");
+          courierEditHint.classList.remove("hide");
+          renderCourierTab();
+          break;
+        case "labels":
+          lblSku.value = lblName.value = lblSize.value = lblPrice.value = "";
+          lblCopies.value = 1;
+          renderLabelsPreview();
+          break;
+        case "returns":
+          reType.value = "Return";
+          reChannel.value = "Walk in Customer";
+          onRetTypeChange();
+          reSearch.value = "";
+          reCust.value = "";
+          reInvRef.value = reReason.value = "";
+          reOutQty.value = reInQty.value = 1;
+          renderAll();
+          break;
+        case "worklist":
+          wlTitle.value = wlSearch.value = wlFilterStatus.value = wlFilterAssignee.value = "";
+          wlDue.value = todayISO();
+          renderWorkList();
+          break;
+        case "chat":
+          chatInput.value = "";
+          renderChat();
+          break;
+        case "reports":
+          repFrom.value = "";
+          repTo.value = "";
+          renderReports();
+          break;
+        case "settings":
+          kvKey.value = kvVal.value = "";
+          renderAll();
+          break;
+      }
+    }
+
+    function renderAll() {
+      applyBranding();
+      const prefix = db.shop.prefix || "INV-", threshold = Number(db.settings.loyaltyOrders || 2), low = Number(db.settings.lowStock || 0);
+      invThemePreview.value = db.settings.invoiceTheme || "theme-classic";
+      const prodOpts = db.products.map(p => `<option value="${p.sku}">${p.sku} - ${p.name} | ${fmt(p.price)} | Left: ${p.stock}</option>`).join("");
+      bProd.innerHTML = reOutProd.innerHTML = reInProd.innerHTML = prodOpts;
+      bDiscRule.innerHTML = db.discounts.map(d => `<option value="${d.id}">${d.name} (${d.type === "percent" ? d.value + "%" : fmt(d.value)})</option>`).join("");
+      custList.innerHTML = db.customers.map(c => `<option value="${c.name} (${c.phone1 || ""})"></option>`).join("");
+      reCust.innerHTML = `<option value="">-- Walk-in Customer --</option>` + db.customers.map(c => `<option value="${c.id}">${c.name} (${c.phone1 || "-"})</option>`).join("");
+      buildReturnLookupOptions();
+
+      let totalQty = 0, totalVal = 0;
+      stockBody.innerHTML = db.products.map(p => { totalQty += p.stock; totalVal += p.stock * p.cost; const m = p.price ? (((p.price - p.cost) / p.price) * 100).toFixed(1) : "0.0"; const warn = p.stock <= low ? 'style="color:#991b1b;font-weight:700;"' : ""; return `<tr><td>${p.sku}</td><td>${p.name}</td><td>${p.sizes}</td><td>${p.cost}</td><td>${p.price}</td><td>${m}%</td><td>${p.sold || 0}</td><td>${p.returned || 0}</td><td ${warn}>${p.stock}</td><td><button class="ghost" onclick="editProduct('${p.sku}')">Edit</button> <button class="danger" onclick="deleteProduct('${p.sku}')">Del</button></td></tr>`; }).join("");
+      stSku.textContent = db.products.length; stQty.textContent = totalQty; stVal.textContent = fmt(totalVal);
+
+      const today = todayISO(), thisMonth = today.slice(0, 7);
+      const todayArr = db.sales.filter(s => (s.dateIso || "") === today);
+      const monthArr = db.sales.filter(s => (s.dateIso || "").startsWith(thisMonth));
+      hSalesCount.textContent = db.sales.length;
+      hStockQty.textContent = totalQty;
+      hCustCount.textContent = db.customers.length;
+      hCourierPending.textContent = db.sales.filter(s => (s.deliveryStatus || "Pending") === "Pending").length;
+      hTodaySales.textContent = fmt(todayArr.reduce((a, s) => a + (Number(s.net) || 0), 0));
+      hTodayProfit.textContent = fmt(todayArr.reduce((a, s) => a + (Number(s.profit) || 0), 0));
+      hMonthSales.textContent = fmt(monthArr.reduce((a, s) => a + (Number(s.net) || 0), 0));
+      hPendingCOD.textContent = fmt(db.sales.filter(s => s.status === "Pending").reduce((a, s) => a + (Number(s.net) || 0), 0));
+      hNextInv.textContent = `${prefix}${db.invoiceSeq || 1001}`;
+      const totalGrossP = db.sales.reduce((a, s) => a + (Number(s.profit) || 0), 0);
+      const totalExp = db.expenses.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+      hNetProfit.textContent = fmt(totalGrossP - totalExp);
+      hLowStockCount.textContent = db.products.filter(p => p.stock <= low).length;
+      hLoyaltyCount.textContent = db.customers.filter(c => c.loyalty || (c.orders || 0) >= threshold || c.loyaltyCard).length;
+
+      const lowItems = db.products.filter(p => p.stock <= low);
+      lowStockCard.classList.toggle("hide", lowItems.length === 0);
+      lowStockBody.innerHTML = lowItems.map(p => `<tr><td>${p.sku}</td><td>${p.name}</td><td>${p.sizes}</td><td style="color:#991b1b;font-weight:700;">${p.stock}</td><td><button class="ghost" onclick="editProduct('${p.sku}')">Restock</button></td></tr>`).join("");
+      const topSold = [...db.products].sort((a, b) => (b.sold || 0) - (a.sold || 0)).slice(0, 5);
+      topSellingBody.innerHTML = topSold.length ? topSold.map(p => `<tr><td>${p.sku}</td><td><strong>${p.name}</strong></td><td>${p.sold || 0}</td><td>${p.stock}</td><td>${fmt((p.sold || 0) * (p.price || 0))}</td></tr>`).join("") : `<tr><td colspan="5">No sales yet.</td></tr>`;
+
+      discBody.innerHTML = db.discounts.map(d => `<tr><td>${d.name}</td><td>${d.type}</td><td>${d.type === "percent" ? d.value + "%" : fmt(d.value)}</td><td><button class="ghost" onclick="editDiscount('${d.id}')">Edit</button> <button class="danger" onclick="deleteDiscount('${d.id}')">Del</button></td></tr>`).join("");
+      frockMarginBody.innerHTML = db.products.map(p => { const pr = p.price - p.cost; return `<tr><td>${p.sku}</td><td>${p.name}</td><td>${fmt(p.cost)}</td><td>${fmt(p.price)}</td><td><strong>${fmt(pr)}</strong></td><td>${p.price ? ((pr / p.price) * 100).toFixed(1) : "0.0"}%</td></tr>`; }).join("");
+      custBody.innerHTML = db.customers.map(c => `<tr><td>${c.name}</td><td>${c.city || "-"}</td><td>${c.address || "-"}</td><td>${c.phone1 || "-"}</td><td>${c.phone2 || "-"}</td><td><strong>${c.loyaltyCard || "-"}</strong></td><td>${c.orders || 0}</td><td><strong>${c.returns || 0}</strong></td><td>${fmt(c.totalSpend)}</td><td><button class="ghost" onclick="toggleLoyalty('${c.id}')">${(c.loyalty || (c.orders >= threshold) || c.loyaltyCard) ? "Yes" : "No"}</button></td><td><button class="ghost" onclick="editCustomer('${c.id}')">Edit</button> <button class="danger" onclick="deleteCustomer('${c.id}')">Del</button></td></tr>`).join("");
+      const lq = (loyaltySearch?.value || "").trim().toLowerCase();
+      const lqDig = normP(lq);
+      const allLoyals = db.customers.filter(c => c.loyalty || (c.orders || 0) >= threshold || c.loyaltyCard);
+      const loyals = lq ? allLoyals.filter(c => (c.loyaltyCard || "").toLowerCase().includes(lq) || (c.name || "").toLowerCase().includes(lq) || (lqDig && ((c.phone1 || "").includes(lqDig) || (c.phone2 || "").includes(lqDig)))) : allLoyals;
+      const totalLoyaltySpend = allLoyals.reduce((a, c) => a + (Number(c.totalSpend) || 0), 0);
+      if (allLoyals.length) {
+        loyaltyCardSummary.classList.remove("hide");
+        loyaltyCardSummary.innerHTML = `<div><strong>Active Loyalty Cards:</strong> ${allLoyals.length}</div><div><strong>Total Loyalty Spend:</strong> ${fmt(totalLoyaltySpend)}</div>`;
+      } else {
+        loyaltyCardSummary.classList.add("hide");
+      }
+      loyaltyBody.innerHTML = loyals.length ? loyals.map(c => {
+        const spend = Number(c.totalSpend) || 0;
+        const tier = spend >= 25000 ? "Gold VIP" : ((c.orders || 0) >= threshold ? "Silver" : "Member");
+        return `<tr><td><strong>${c.loyaltyCard || "AUTO-PENDING"}</strong></td><td><strong>${c.name}</strong></td><td>${c.city || "-"}</td><td>${c.phone1 || "-"}</td><td><span class="badge paid">${tier}</span></td><td>${c.orders || 0}</td><td>${c.returns || 0}</td><td>${fmt(spend)}</td><td>${c.lastOrder || "-"}</td></tr>`;
+      }).join("") : `<tr><td colspan="9">No loyalty customers yet.</td></tr>`;
+
+      const q = (invSearch?.value || "").trim().toLowerCase();
+      const qDig = normP(q);
+      const filteredSales = q ? db.sales.filter(s => String(s.inv).includes(q) || `${prefix}${s.inv}`.toLowerCase().includes(q) || (s.customerName || "").toLowerCase().includes(q) || (s.waybill || "").toLowerCase().includes(q) || (qDig && (normP(s.phone1).includes(qDig) || normP(s.phone2).includes(qDig)))) : db.sales;
+      invBody.innerHTML = filteredSales.map(s => `<tr><td>${prefix}${s.inv}</td><td>${s.customerName}</td><td>${s.mode}</td><td>${fmt(s.net)}</td><td><span class="badge ${s.status === "Paid" ? "paid" : "pending"}">${s.status}</span></td><td><button class="ghost" onclick="viewInvoice(${s.inv})">View</button> <button class="ghost" onclick="toggleStatus(${s.inv})">Toggle</button> <button class="danger" onclick="deleteInvoice(${s.inv})">Del</button></td></tr>`).join("");
+      reBody.innerHTML = db.returns.length ? db.returns.map(r => `<tr><td>${r.date}</td><td>${r.type}</td><td><span class="badge">${r.channel || "Walk in Customer"}</span></td><td>${r.customerName}</td><td>${r.outSku} x${r.outQty}</td><td>${r.inSku ? r.inSku + " x" + r.inQty : "-"}</td><td>${r.active ? `<button class="ghost" onclick="undoReturn('${r.id}')">Undo</button>` : `<span class="badge">Undone</span>`}</td></tr>`).join("") : `<tr><td colspan="7">No returns/exchanges yet.</td></tr>`;
+
+      if (activeStaffSelect) activeStaffSelect.value = activeStaff;
+      if (lblProd) { const cur = lblProd.value; lblProd.innerHTML = `<option value="">-- Live Stock එකෙන් තෝරන්න (හෝ පහතින් Type කරන්න) --</option>` + prodOpts; if (cur) lblProd.value = cur; }
+      populateStaffDropdowns(); renderWorkList(); renderChat(); renderLabelsPreview(); renderStaffLog();
+      renderCourierTab(); renderCustomInvItems(); renderExpenses(); renderReports();
+      cfgShopName.value = db.shop.name || ""; cfgPhone.value = db.shop.phone || ""; cfgAddress.value = db.shop.address || ""; cfgLogo.value = db.shop.logo || "NEW PROFILE.jpg"; cfgPrefix.value = db.shop.prefix || "INV-"; cfgNextInv.value = db.invoiceSeq || 1001; cfgInvNote.value = db.shop.footerNote || seed.shop.footerNote;
+      cfgCurrency.value = db.settings.currency || "LKR"; cfgTax.value = db.settings.taxPct ?? 0; cfgLowStock.value = db.settings.lowStock ?? 3; cfgCourier.value = db.settings.defaultCourier ?? 350; cfgLoyaltyOrders.value = db.settings.loyaltyOrders ?? 2; cfgDefaultMode.value = db.settings.defaultMode || "Cash"; cfgShowProfit.checked = db.settings.showProfitOnBilling !== false; cfgAutoPrint.checked = !!db.settings.autoPrint; cfgAutoSync.checked = !!db.settings.autoSync; cfgSyncUrl.value = db.settings.syncUrl || ""; cfgSyncKey.value = db.settings.syncKey || "ora-mirigama";
+      const entries = Object.entries(db.settings.custom || {});
+      kvBody.innerHTML = entries.length ? entries.map(([k, v]) => `<tr><td><strong>${k}</strong></td><td>${v}</td><td><button class="danger" onclick="deleteCustomKV('${k}')">Del</button></td></tr>`).join("") : `<tr><td colspan="3">No custom keys yet.</td></tr>`;
+      rawConfigArea.value = JSON.stringify({ shop: db.shop, settings: db.settings, discounts: db.discounts }, null, 2);
+
+      renderCart();
+      renderA4("a4Preview", lastSale || db.sales[0]);
+      selectedSale = selectedSale || db.sales[0] || null;
+      if (selectedSale) renderA4("a4Selected", selectedSale);
+    }
+
+
+
+    // --- STAFF MANAGEMENT ---
+    function staffLabel(st) { return st.role ? `${st.name} - ${st.role}` : st.name; }
+    function populateStaffDropdowns() {
+      const list = db.staffList || [];
+      if (activeStaffSelect) {
+        activeStaffSelect.innerHTML = list.map(s => `<option value="${s.name}">${staffLabel(s)}</option>`).join("");
+        if (!list.some(s => s.name === activeStaff) && list.length) activeStaff = list[0].name;
+        activeStaffSelect.value = activeStaff;
+      }
+      if (wlAssignee) {
+        const cur = wlAssignee.value;
+        wlAssignee.innerHTML = list.map(s => `<option value="${s.name}">${staffLabel(s)}</option>`).join("");
+        if (cur && list.some(s => s.name === cur)) wlAssignee.value = cur;
+      }
+      if (wlFilterAssignee) {
+        const cur = wlFilterAssignee.value;
+        wlFilterAssignee.innerHTML = `<option value="">All Staff</option>` + list.map(s => `<option value="${s.name}">${s.name}</option>`).join("");
+        wlFilterAssignee.value = cur || "";
+      }
+      if (chatTargetSelect) {
+        const others = list.filter(s => s.name !== activeStaff);
+        const cur = chatTargetSelect.value;
+        chatTargetSelect.innerHTML = (others.length ? others : list).map(s => `<option value="${s.name}">${staffLabel(s)}</option>`).join("");
+        if (cur && [...chatTargetSelect.options].some(o => o.value === cur)) chatTargetSelect.value = cur;
+      }
+      if (staffMgmtBody) {
+        staffMgmtBody.innerHTML = list.map((s, idx) => `<tr>
+          <td style="white-space:nowrap;">
+            <button class="ghost" style="padding:3px 7px;" title="Move Up" ${idx === 0 ? "disabled" : ""} onclick="moveStaffMember('${s.id}', -1)">↑</button>
+            <button class="ghost" style="padding:3px 7px;" title="Move Down" ${idx === list.length - 1 ? "disabled" : ""} onclick="moveStaffMember('${s.id}', 1)">↓</button>
+            <span style="font-size:12px; color:var(--muted); margin-left:4px;">#${idx + 1}</span>
+          </td>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.role || "-"}</td>
+          <td><button class="ghost" onclick="editStaffMember('${s.id}')">Edit</button> <button class="danger" onclick="deleteStaffMember('${s.id}')">Del</button></td>
+        </tr>`).join("");
+      }
+    }
+    function saveStaffMember() {
+      const name = stName.value.trim(), role = stRole.value.trim();
+      if (!name) return alert("Enter staff name.");
+      if (editStaffId) {
+        const rec = db.staffList.find(s => s.id === editStaffId);
+        if (rec) { rec.name = name; rec.role = role; }
+      } else {
+        db.staffList.push({ id: "ST" + Date.now(), name, role });
+      }
+      editStaffId = null; stName.value = stRole.value = "";
+      saveDB(); renderAll();
+    }
+    function editStaffMember(id) {
+      const s = db.staffList.find(x => x.id === id);
+      if (!s) return;
+      editStaffId = id; stName.value = s.name; stRole.value = s.role || "";
+    }
+    function moveStaffMember(id, dir) {
+      const idx = db.staffList.findIndex(s => s.id === id);
+      if (idx < 0) return;
+      const target = idx + dir;
+      if (target < 0 || target >= db.staffList.length) return;
+      const [item] = db.staffList.splice(idx, 1);
+      db.staffList.splice(target, 0, item);
+      saveDB(); renderAll();
+    }
+    function deleteStaffMember(id) {
+      if (db.staffList.length <= 1) return alert("At least one staff member is required.");
+      db.staffList = db.staffList.filter(s => s.id !== id);
+      saveDB(); renderAll();
+    }
+
+    // --- DAILY WORK LIST ---
+    function addWorkTask() {
+      const title = wlTitle.value.trim();
+      if (!title) return alert("Enter task description.");
+      db.worklist.unshift({
+        id: "WL" + Date.now(),
+        title,
+        assignee: wlAssignee.value || activeStaff,
+        priority: wlPriority.value || "Medium",
+        due: wlDue.value || todayISO(),
+        status: "Pending",
+        done: false
+      });
+      wlTitle.value = "";
+      saveDB(); renderWorkList();
+    }
+    function toggleWorkTaskDone(id, checked) {
+      const t = db.worklist.find(x => x.id === id);
+      if (!t) return;
+      t.done = checked;
+      t.status = checked ? "Done" : "Pending";
+      saveDB(); renderWorkList();
+    }
+    function changeWorkTaskStatus(id, val) {
+      const t = db.worklist.find(x => x.id === id);
+      if (!t) return;
+      t.status = val;
+      t.done = (val === "Done");
+      saveDB(); renderWorkList();
+    }
+    function deleteWorkTask(id) {
+      db.worklist = db.worklist.filter(x => x.id !== id);
+      saveDB(); renderWorkList();
+    }
+    function renderWorkList() {
+      if (!wlBody) return;
+      const all = db.worklist || [];
+      if (wlTotal) wlTotal.textContent = all.length;
+      if (wlPending) wlPending.textContent = all.filter(t => t.status === "Pending").length;
+      if (wlInProg) wlInProg.textContent = all.filter(t => t.status === "In Progress").length;
+      if (wlDone) wlDone.textContent = all.filter(t => t.status === "Done").length;
+      const q = (wlSearch?.value || "").trim().toLowerCase();
+      const fst = wlFilterStatus?.value || "";
+      const fas = wlFilterAssignee?.value || "";
+      const list = all.filter(t => {
+        if (q && !(t.title || "").toLowerCase().includes(q) && !(t.assignee || "").toLowerCase().includes(q)) return false;
+        if (fst && t.status !== fst) return false;
+        if (fas && t.assignee !== fas) return false;
+        return true;
+      });
+      wlBody.innerHTML = list.length ? list.map(t => {
+        const pCls = t.priority === "High" ? "returned" : (t.priority === "Medium" ? "pending" : "paid");
+        return `<tr>
+          <td><input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleWorkTaskDone('${t.id}', this.checked)" /></td>
+          <td style="${t.done ? "text-decoration:line-through;color:var(--muted);" : ""}"><strong>${t.title}</strong></td>
+          <td>${t.assignee}</td>
+          <td><span class="badge ${pCls}">${t.priority}</span></td>
+          <td>${t.due || "-"}</td>
+          <td><select onchange="changeWorkTaskStatus('${t.id}', this.value)" style="padding:4px 6px;font-size:12.5px;">
+            <option value="Pending" ${t.status === "Pending" ? "selected" : ""}>Pending</option>
+            <option value="In Progress" ${t.status === "In Progress" ? "selected" : ""}>In Progress</option>
+            <option value="Done" ${t.status === "Done" ? "selected" : ""}>Done</option>
+          </select></td>
+          <td><button class="danger" onclick="deleteWorkTask('${t.id}')">Del</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="7">No tasks found.</td></tr>`;
+    }
+
+    // --- PUBLIC & PRIVATE CHAT ---
+    function switchChatMode(mode) {
+      chatMode = mode;
+      chatPublicBtn.classList.toggle("active", mode === "public");
+      chatPrivateBtn.classList.toggle("active", mode === "private");
+      chatPrivateBar.style.display = mode === "private" ? "flex" : "none";
+      renderChat();
+    }
+    function sendChatMessage() {
+      const text = (chatInput?.value || "").trim();
+      if (!text) return;
+      const to = chatMode === "private" ? (chatTargetSelect?.value || "All") : "All";
+      db.chats.push({
+        id: "MSG" + Date.now(),
+        mode: chatMode,
+        from: activeStaff,
+        to,
+        text,
+        time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+        date: todayISO()
+      });
+      chatInput.value = "";
+      saveDB(); renderChat();
+    }
+    function clearCurrentChat() {
+      if (!confirm(`Clear ${chatMode} chat messages?`)) return;
+      if (chatMode === "public") db.chats = db.chats.filter(m => m.mode !== "public");
+      else {
+        const target = chatTargetSelect?.value || "";
+        db.chats = db.chats.filter(m => !(m.mode === "private" && ((m.from === activeStaff && m.to === target) || (m.from === target && m.to === activeStaff))));
+      }
+      saveDB(); renderChat();
+    }
+    function renderChat() {
+      if (!chatMessages) return;
+      const target = chatTargetSelect?.value || "";
+      const list = (db.chats || []).filter(m => {
+        if (chatMode === "public") return m.mode === "public";
+        return m.mode === "private" && ((m.from === activeStaff && m.to === target) || (m.from === target && m.to === activeStaff));
+      });
+      chatMessages.innerHTML = list.length ? list.map(m => {
+        const mine = m.from === activeStaff;
+        return `<div style="align-self:${mine ? "flex-end" : "flex-start"}; max-width:75%; background:${mine ? "var(--gold-dark)" : "#fff"}; color:${mine ? "#fff" : "var(--ink)"}; border:1px solid var(--line); border-radius:10px; padding:8px 12px;">
+          <div style="font-size:11px; opacity:.8; margin-bottom:2px;"><strong>${m.from}</strong>${m.mode === "private" ? ` → ${m.to}` : ""} · ${m.date} ${m.time}</div>
+          <div>${m.text}</div>
+        </div>`;
+      }).join("") : `<div style="color:var(--muted); margin:auto;">No ${chatMode} messages yet. Start the conversation!</div>`;
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function fillLabelFromProduct() {
+      const p = db.products.find(x => x.sku === lblProd?.value);
+      if (!p) return;
+      lblSku.value = p.sku || "";
+      lblName.value = p.name || "";
+      lblSize.value = p.sizes || "";
+      lblPrice.value = p.price || 0;
+      lblCopies.value = Math.max(1, p.stock || 1);
+    }
+    function addLabelToQueue() {
+      const sku = (lblSku?.value || "").trim() || ("TAG-" + (labelQueue.length + 1));
+      const name = (lblName?.value || "").trim();
+      const size = (lblSize?.value || "").trim();
+      const price = Math.max(0, +lblPrice?.value || 0);
+      const copies = Math.min(100, Math.max(1, +lblCopies?.value || 1));
+      if (!name) return alert("කරුණාකර ඇඳුමේ නම (Item Name) ඇතුළත් කරන්න.");
+      labelQueue.push({ id: "LQ" + Date.now() + Math.random().toString(36).slice(2, 5), sku, name, size, price, copies });
+      lblSku.value = lblName.value = lblSize.value = lblPrice.value = "";
+      lblCopies.value = 1;
+      if (lblProd) lblProd.value = "";
+      renderLabelsPreview();
+    }
+    function addAllStockToLabels() {
+      if (!db.products.length) return alert("Live Stock හි භාණ්ඩ නොමැත.");
+      db.products.forEach(p => {
+        labelQueue.push({
+          id: "LQ" + Date.now() + Math.random().toString(36).slice(2, 6),
+          sku: p.sku,
+          name: p.name,
+          size: p.sizes || "",
+          price: p.price || 0,
+          copies: Math.max(1, p.stock || 1)
+        });
+      });
+      renderLabelsPreview();
+    }
+    function removeLabelFromQueue(id) {
+      labelQueue = labelQueue.filter(item => item.id !== id);
+      renderLabelsPreview();
+    }
+    function clearLabelQueue() {
+      labelQueue = [];
+      renderLabelsPreview();
+    }
+    function renderLabelsPreview() {
+      if (labelQueueBody) {
+        labelQueueBody.innerHTML = labelQueue.length
+          ? labelQueue.map(it => `<tr><td><strong>${it.sku}</strong></td><td>${it.name}</td><td>${it.size || "-"}</td><td>${fmt(it.price)}</td><td>${it.copies}</td><td><button type="button" class="danger" onclick="removeLabelFromQueue('${it.id}')">Del</button></td></tr>`).join("")
+          : `<tr><td colspan="6" style="color:var(--muted);">තවම Tags එකතු කර නොමැත. ඉහතින් ඇඳුමේ විස්තර දමා <strong>+ Add Tag</strong> ක්ලික් කරන්න.</td></tr>`;
+      }
+      if (!labelGrid) return;
+      if (!labelQueue.length) {
+        labelGrid.innerHTML = `<div style="color:var(--muted); grid-column:1/-1;">Tags create කළ පසු Barcode / QR Tag Preview එක මෙතැන පෙන්වයි.</div>`;
+        return;
+      }
+      let htmlCards = "";
+      labelQueue.forEach(it => {
+        const qrData = encodeURIComponent(`${db.shop.name}|${it.sku}|${it.name}|${it.size}|${it.price}`);
+        const card = `<div style="border:1.5px solid var(--gold); border-radius:10px; padding:10px; background:#fff; text-align:center; page-break-inside:avoid;">
+          <div style="font-size:11px; font-weight:700; color:var(--gold-dark);">${db.shop.name}</div>
+          <div style="font-size:13px; font-weight:700; margin:2px 0;">${it.name}</div>
+          <div style="font-size:11px; color:var(--muted);">SKU: <strong>${it.sku}</strong>${it.size ? ` · ${it.size}` : ""}</div>
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=92x92&data=${qrData}" alt="QR" style="width:76px; height:76px; margin:6px auto 4px; display:block;" onerror="this.style.display='none'" />
+          <div style="font-family:'Libre Barcode 39', monospace, sans-serif; font-size:12px; letter-spacing:2px; border-top:1px dashed var(--line); padding-top:4px;">*${it.sku}*</div>
+          <div style="font-size:14px; font-weight:700; color:var(--ink); margin-top:2px;">${fmt(it.price)}</div>
+        </div>`;
+        htmlCards += Array(it.copies).fill(card).join("");
+      });
+      labelGrid.innerHTML = htmlCards;
+    }
+    function printLabelsSheet() {
+      const content = labelGrid?.innerHTML || "";
+      if (!content) return;
+      const w = window.open("", "_blank");
+      if (!w) return window.print();
+      w.document.write(`<!DOCTYPE html><html><head><title>ORA Labels</title><style>body{font-family:Calibri,Arial,sans-serif;margin:10mm}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media print{@page{size:A4 portrait;margin:8mm}}</style></head><body><div class="grid">${content}</div><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`);
+      w.document.close();
+    }
+    function renderStaffLog() {
+      if (!staffLogBody) return;
+      const map = {};
+      db.sales.forEach(s => {
+        const st = s.staff || "Saumya";
+        if (!map[st]) map[st] = { staff: st, orders: 0, net: 0, profit: 0, last: s.date || "-" };
+        map[st].orders += 1;
+        map[st].net += Number(s.net) || 0;
+        map[st].profit += Number(s.profit) || 0;
+      });
+      const rows = Object.values(map);
+      staffLogBody.innerHTML = rows.length ? rows.map(r => `<tr><td><strong>${r.staff}</strong></td><td>${r.orders}</td><td>${fmt(r.net)}</td><td>${fmt(r.profit)}</td><td>${r.last}</td></tr>`).join("") : `<tr><td colspan="5">No staff sales recorded yet.</td></tr>`;
+    }
+
+    renderSizeChecks(); bMode.value = db.settings.defaultMode || "Cash"; onModeChange(); renderAll(); syncInvNumberInputs(true);
+  </script>
+</body>
+</html>
